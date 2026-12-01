@@ -31,23 +31,44 @@
     "Array",
     "BasicObject",
     "Class",
+    "Complex",
+    "Date",
     "Enumerable",
+    "Enumerator",
+    "Exception",
     "FalseClass",
     "Float",
     "Hash",
     "Integer",
+    "JSON",
     "Kernel",
     "Module",
+    "Method",
     "NilClass",
     "Numeric",
     "Object",
     "Proc",
     "Range",
+    "Rational",
+    "Regexp",
+    "StandardError",
     "String",
     "Symbol",
     "TrueClass"
   ],
   "external": {
+    "Test::Unit assertions": {
+      "label": "Test::Unit assertion library: assert_equal and assert_raise",
+      "url": "https://test-unit.github.io/test-unit/en/Test/Unit/Assertions.html"
+    },
+    "Ruby 3.2 conjunction semantics": {
+      "label": "Ruby 3.2.4 language specs: && and and evaluation",
+      "url": "https://github.com/ruby/ruby/blob/v3_2_4/spec/ruby/language/and_spec.rb"
+    },
+    "Ruby 3.2 disjunction semantics": {
+      "label": "Ruby 3.2.4 language specs: || and or evaluation",
+      "url": "https://github.com/ruby/ruby/blob/v3_2_4/spec/ruby/language/or_spec.rb"
+    },
     "Ruby 3.4 release notes": {
       "label": "Ruby 3.4 release notes: introduction of the it block parameter",
       "url": "https://docs.ruby-lang.org/en/3.4/NEWS_md.html"

@@ -1,12 +1,14 @@
 [
-  "Running Ruby",
-  "Basic Data",
-  "Decisions and Loops",
-  "Working with Collections",
-  "Methods and Blocks",
-  "Using Collections",
-  "Creating Objects",
-  "Handling Errors",
-  "Expressive Ruby",
-  "Supplementary Topics"
+  "Use Values, Conditions and Collections",
+  "Understand Shared References and Changes",
+  "Reuse Operations with Methods and Blocks",
+  "Transform, Search and Summarize Data",
+  "Build Objects with Clear Interfaces",
+  "Share Behavior and Organize Names",
+  "Recover from Failures",
+  "Compose Behavior with Callable Objects",
+  "Choose a Handler for Data",
+  "Limit Definition and Extension Scope",
+  "Understand Script Startup and Exit",
+  "Combine Techniques to Solve Problems"
 ]

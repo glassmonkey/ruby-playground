@@ -5,7 +5,7 @@ description: Review Ruby tutorial content or architecture read-only, checking le
 
 # Ruby tutorial review
 
-Use [the evaluation rubric](references/evaluation.md). Inspect the target and source evidence; report location, observed behavior, consequence and smallest correction. Separate confirmed defects, improvements and missing evidence. A successful validator, build or output comparison does not establish teaching quality.
+Read the shared [editorial policy](../../../docs/tutorial-curriculum.md), discover the latest [inventory and API-audit scope](../../../docs/tutorial-feature-inventory.md), and use [the evaluation rubric](references/evaluation.md). Inspect the target and source evidence; report location, observed behavior, consequence and smallest correction. Separate confirmed defects, improvements and missing evidence. For a coverage review, start from official syntax and core API method lists, then map concepts and behaviorally distinct variants to actual lesson fields. Separate introduced, partial, unintroduced and unconfirmed; do not infer family-wide coverage from one example or propose a duplicate when the difference is already explained. Refresh evidence after concurrent edits and report which API owners/variants were actually checked rather than concluding that only a few features remain. A successful validator, build or output comparison does not establish teaching quality.
 
 This responsibility is read-only: do not modify lessons, product code, tests or skill files. Temporary isolated diagnostics and saved reports are permitted within the user's scope; distinguish those artifacts from target edits. External posting requires authorization. Do not fix findings merely because they are easy.
 
