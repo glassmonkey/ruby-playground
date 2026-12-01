@@ -243,6 +243,103 @@
     "remaining": ""
   },
   {
+    "slug": "conditional-values",
+    "title": "Choose a value with a conditional expression",
+    "chapter": "Choose and Repeat Actions",
+    "goal": "Use a branch's result instead of repeating assignment or output in every branch.",
+    "paragraphs": [
+      "Ruby's if and case forms are expressions: they produce a value. The last expression evaluated in the selected branch supplies that value. Assigning the whole conditional lets you choose a value first, then use it in shared code after the branches.",
+      "If no branch matches and there is no else, the conditional produces nil. Include an else when the later code needs a value for every input. A branch ending in puts produces nil, because puts returns nil; use the value itself as the branch's final expression when you intend to keep it.",
+      "For a simple two-way value choice, condition ? first_value : second_value is a compact alternative to if ... else. Choose it when both alternatives are easy to read. Longer branches or several conditions are clearer with the full form."
+    ],
+    "code": "weight = 4\nprice = if weight <= 5\n  8\nelse\n  12\nend\nputs \"Shipping: #{price}\"",
+    "output": "Shipping: 8",
+    "experiments": [
+      {
+        "id": "missing-else",
+        "title": "Leave an unmatched branch without a value",
+        "task": "Predict fee. Add else with the value 3, then change member to true. Which branch supplies the assigned value each time?",
+        "code": "member = false\nfee = if member\n  0\nend\np fee",
+        "output": "nil",
+        "answer": "The original condition is false and no else exists, so if produces nil. An else containing 3 supplies the nonmember fee, while a true member condition selects the branch containing 0."
+      },
+      {
+        "id": "case-value",
+        "title": "Share work after several choices",
+        "task": "Predict the message. Change action to \"cancel\" and then \"help\". Add a \"preview\" branch without adding another puts call.",
+        "code": "action = \"save\"\nmessage = case action\nwhen \"save\"\n  \"Saving draft\"\nwhen \"cancel\"\n  \"Leaving draft\"\nelse\n  \"Unknown action\"\nend\nputs \"Status: #{message}\"",
+        "output": "Status: Saving draft",
+        "answer": "The selected branch's string becomes message. Every choice reaches the same final puts, so another branch needs only its own value, not a copy of the output operation."
+      },
+      {
+        "id": "ternary",
+        "title": "Compare two forms of the same value choice",
+        "task": "Predict both labels. Change available to false, then rewrite the first assignment as a full if expression and compare the results.",
+        "code": "available = true\nshort_label = available ? \"Ready\" : \"Wait\"\nlong_label = if available\n  \"Ready\"\nelse\n  \"Wait\"\nend\np short_label\np long_label",
+        "output": "\"Ready\"\n\"Ready\"",
+        "answer": "Both forms select the same string from the same condition. With available false, both choose Wait. The shorthand changes the notation, not which branch is selected."
+      }
+    ],
+    "pitfall": "Printing a value is not the same as returning that value from a branch. If the branch ends in puts, the conditional's value for that branch is nil.",
+    "refs": ["Control Expressions", "Kernel#puts"],
+    "remaining": ""
+  },
+  {
+    "slug": "logical-operators",
+    "title": "Combine conditions and skip unnecessary work",
+    "chapter": "Choose and Repeat Actions",
+    "goal": "Use short-circuit evaluation to combine checks, guard a call or choose a fallback value.",
+    "paragraphs": [
+      "Use && when both checks must pass, || when either can pass, and ! to negate truthiness. Only nil and false are falsey; 0 and an empty string are truthy. Evaluation proceeds left to right: && skips its right side if the left side is falsey, while || skips its right side if the left side is truthy.",
+      "&& and || return the last operand they actually evaluate, not necessarily true or false. name && name.upcase can therefore skip a call when name is nil, while nickname || \"Guest\" chooses a fallback for either nil or false. The latter is not a nil-only default.",
+      "Ruby also has and and or. They short-circuit too, but have lower precedence than assignment, unlike && and ||. Prefer && and || for combined values and conditions; replacing them with words can change which expression an assignment receives. Parentheses make an intended grouping explicit."
+    ],
+    "code": "stock = 3\npaid = true\nif stock > 0 && paid\n  puts \"Ready to ship\"\nend\np !paid",
+    "output": "Ready to ship\nfalse",
+    "experiments": [
+      {
+        "id": "guard-call",
+        "title": "Skip a call on an absent value",
+        "task": "Predict both results. Change the first name to false, then to an empty string. Which values skip upcase, and which allow the call?",
+        "code": "name = nil\np(name && name.upcase)\nname = \"Ruby\"\np(name && name.upcase)",
+        "output": "nil\n\"RUBY\"",
+        "answer": "nil and false stop && before the method call and become its result. An empty string is truthy, so upcase runs on it. With Ruby, the string returned by upcase becomes the result rather than a boolean."
+      },
+      {
+        "id": "fallback",
+        "title": "Check what a fallback replaces",
+        "task": "Predict all four values. Replace each left operand with nil, false, 0 or an empty string and explain when the fallback is evaluated.",
+        "code": "p(nil || \"Guest\")\np(false || \"Guest\")\np(0 || 99)\np(\"\" || \"Guest\")",
+        "output": "\"Guest\"\n\"Guest\"\n0\n\"\"",
+        "answer": "|| evaluates the fallback for nil and false. Zero and an empty string are truthy in Ruby, so they are kept without evaluating the right operand. Use an explicit nil check if false is a meaningful value you need to preserve."
+      },
+      {
+        "id": "assignment-precedence",
+        "title": "Compare symbolic and word operators",
+        "task": "Predict both assignments. Add parentheses around true and false in the second assignment so that ready receives the whole conjunction, then compare again.",
+        "code": "ready = true && false\np ready\nready = true and false\np ready",
+        "output": "false\ntrue",
+        "answer": "The first assignment receives true && false. In the second, assignment binds more tightly than and, so ready receives true before and evaluates false. Writing ready = (true and false) assigns the conjunction result instead."
+      }
+    ],
+    "pitfall": "Do not assume || only replaces nil, or that && and || always return booleans. Also avoid swapping && for and, or || for or, without checking precedence.",
+    "refs": ["Operators", "Precedence", "Control Expressions"],
+    "remaining": "",
+    "variants": {
+      "3.2": {
+        "refs": [
+          "Precedence",
+          "Control Expressions",
+          "Ruby 3.2 conjunction semantics",
+          "Ruby 3.2 disjunction semantics"
+        ]
+      },
+      "3.3": {
+        "refs": ["Operators", "Precedence", "Control Expressions"]
+      }
+    }
+  },
+  {
     "slug": "loops",
     "title": "Repeat with a condition",
     "chapter": "Choose and Repeat Actions",
@@ -440,6 +537,48 @@
     ],
     "pitfall": "A puts call displays text but returns nil. Keep a calculation or value as the final expression when callers need to use its result.",
     "refs": ["Methods", "Calling Methods"],
+    "remaining": ""
+  },
+  {
+    "slug": "guard-clauses",
+    "title": "Keep the normal path clear with guard clauses",
+    "chapter": "Reuse and Customize Operations",
+    "goal": "Handle exceptional inputs early instead of nesting the normal operation inside several conditions.",
+    "paragraphs": [
+      "A guard clause checks whether a method should stop before doing its main work. return value immediately ends that method call with the given value. Put invalid-input or unavailable-operation checks first so the normal path can follow without another layer of indentation.",
+      "A modifier condition keeps a short guard on one line: return \"Invalid\" if weight <= 0. Use unless when the guard naturally reads as 'if not': return \"Closed\" unless active. unless also has a full block form, but no elsif; prefer if for a complicated negative condition or several alternatives.",
+      "Order guards deliberately because the first one that returns decides the result. A bare return supplies nil. Use explicit return for an early exit; a method's final expression can still provide its normal result without return."
+    ],
+    "code": "def shipping_label(weight, active)\n  return \"Invalid weight\" if weight <= 0\n  return \"Shipping closed\" unless active\n  \"Ship #{weight} kg\"\nend\nputs shipping_label(4, true)\nputs shipping_label(0, true)\nputs shipping_label(4, false)",
+    "output": "Ship 4 kg\nInvalid weight\nShipping closed",
+    "experiments": [
+      {
+        "id": "guard-order",
+        "title": "Choose which failed check takes priority",
+        "task": "Predict the message when both checks fail. Swap the two guard lines and compare. Which failure should this operation report first?",
+        "code": "def shipping_label(weight, active)\n  return \"Invalid weight\" if weight <= 0\n  return \"Shipping closed\" unless active\n  \"Ship #{weight} kg\"\nend\nputs shipping_label(0, false)",
+        "output": "Invalid weight",
+        "answer": "The first guard returns before the second is evaluated. Swapping them reports Shipping closed for the same input. Guard order expresses which check has priority."
+      },
+      {
+        "id": "bare-return",
+        "title": "Decide whether an early exit needs a value",
+        "task": "Predict both results. Replace the bare return with return \"Missing name\", then pass an empty string to see whether a nil-only guard rejects it.",
+        "code": "def greeting(name)\n  return if name == nil\n  \"Hello, #{name}\"\nend\np greeting(nil)\np greeting(\"Ari\")",
+        "output": "nil\n\"Hello, Ari\"",
+        "answer": "A bare return ends the method with nil; returning a string instead gives that path an explicit message. An empty string is not nil, so this guard leaves it for the normal greeting expression."
+      },
+      {
+        "id": "unless",
+        "title": "Compare a full unless with a modifier guard",
+        "task": "Predict both calls. Rewrite the full unless as return \"Not ready\" unless ready, then try nil and 0 as arguments.",
+        "code": "def status(ready)\n  unless ready\n    return \"Not ready\"\n  end\n  \"Proceed\"\nend\nputs status(false)\nputs status(true)",
+        "output": "Not ready\nProceed",
+        "answer": "The full and modifier forms both return early when ready is falsey. nil takes that exit too, but 0 is truthy and reaches Proceed."
+      }
+    ],
+    "pitfall": "return exits the method, not just the surrounding if or unless. Code after a taken guard does not run, and unless is not a substitute for a complex chain of negative conditions.",
+    "refs": ["Methods", "Control Expressions"],
     "remaining": ""
   },
   {
@@ -686,6 +825,82 @@
         "versionNote": "Ruby 3.3 does not support the implicit it block parameter introduced in Ruby 3.4. This version uses explicit block parameters."
       }
     }
+  },
+  {
+    "slug": "block-control",
+    "title": "Choose which operation a block exits",
+    "chapter": "Reuse and Customize Operations",
+    "goal": "Distinguish ending one block invocation, ending an iteration method call and returning from the enclosing method.",
+    "paragraphs": [
+      "Inside the ordinary each and map blocks here, next ends only the current block invocation. With next value, that value becomes the block result for this entry. map collects it just as it collects an ordinary final expression, so next 0 substitutes a result rather than removing an entry.",
+      "break ends the iteration method call, not just one entry. break value supplies that call's result, replacing map's normal completed array result. A break without a value supplies nil. Use select when the goal is to keep only some entries; next inside map does not perform filtering.",
+      "return inside an ordinary block defined in a method returns from that enclosing method. It can skip code after the each call as well as the rest of the block. These examples use directly attached blocks, not lambdas: lambdas have their own return and break behavior, introduced with callable objects later."
+    ],
+    "code": "numbers = [2, -1, 3]\nresults = numbers.map do |number|\n  next 0 if number < 0\n  number * 2\nend\np results",
+    "output": "[4, 0, 6]",
+    "experiments": [
+      {
+        "id": "next-without-value",
+        "title": "Skip work without supplying a replacement",
+        "task": "Predict the array's length and middle value. Change next to next \"Skipped\" and compare with removing the entry through select instead.",
+        "code": "numbers = [2, -1, 3]\nresults = numbers.map do |number|\n  next if number < 0\n  number * 2\nend\np results",
+        "output": "[4, nil, 6]",
+        "answer": "A bare next supplies nil for that block invocation, so map still has one result for every original entry. next \"Skipped\" substitutes a string. Filtering negative entries with select before mapping produces a shorter array instead."
+      },
+      {
+        "id": "break-call",
+        "title": "Stop the entire transformation",
+        "task": "Predict whether results is an Array. Replace break \"Stopped\" with next 0 and compare the result and whether the final number is processed.",
+        "code": "numbers = [2, 0, 3]\nresults = numbers.map do |number|\n  break \"Stopped\" if number == 0\n  number * 2\nend\np results",
+        "output": "\"Stopped\"",
+        "answer": "break ends the map call and makes its result the supplied string; map does not return a partial result array. next 0 ends only the current invocation, so map continues and returns [4, 0, 6]."
+      },
+      {
+        "id": "return-method",
+        "title": "Return past the iteration call",
+        "task": "Predict the returned label. Replace return with break, keeping the string argument, and check whether the method reaches its final expression.",
+        "code": "def search_label(numbers)\n  numbers.each do |number|\n    return \"Found #{number}\" if number > 3\n  end\n  \"No match\"\nend\nputs search_label([1, 5, 7])",
+        "output": "Found 5",
+        "answer": "return exits search_label as soon as an entry matches. break exits only the each call; because this method does not save that call's result, it then reaches and returns No match."
+      }
+    ],
+    "pitfall": "next is not a filter, break is not a method return, and return in an ordinary block can leave its enclosing method. Identify the operation you intend to exit before choosing a keyword.",
+    "refs": ["Control Expressions", "Methods", "Proc", "Enumerable#map"],
+    "remaining": ""
+  },
+  {
+    "slug": "loop-results",
+    "title": "Return a result from repeated work",
+    "chapter": "Reuse and Customize Operations",
+    "goal": "Use break with a value to make a repetition produce a result for later code.",
+    "paragraphs": [
+      "Kernel#loop repeatedly invokes its block. In these bounded examples, an explicit break ends the call. Supplying a value, such as break attempt, makes that value the loop call's result, so code afterward can use it without a separate result variable updated inside the loop.",
+      "A while or until expression normally produces nil when its condition ends the repetition, regardless of the final expression in its body. break value can instead supply a result. A bare break also produces nil. Distinguish the value of the whole repetition from values calculated during individual iterations.",
+      "A search needs an exit for both success and exhaustion. The search experiment checks its index before reading the array, returns a matching value with break, and returns nil when no entries remain. Keep an explicit progress step and a reachable exit so a nonmatching input cannot run forever."
+    ],
+    "code": "attempt = 0\naccepted = loop do\n  attempt = attempt + 1\n  break attempt if attempt >= 3\nend\nputs \"Accepted on attempt #{accepted}\"",
+    "output": "Accepted on attempt 3",
+    "experiments": [
+      {
+        "id": "search",
+        "title": "Return a match or an exhaustion value",
+        "task": "Predict the found value. Change the threshold from 5 to 20, then try an empty array. Which exit handles the inputs with no match?",
+        "code": "numbers = [2, 4, 7, 10]\nindex = 0\nfound = loop do\n  break nil if index >= numbers.length\n  number = numbers[index]\n  break number if number > 5\n  index = index + 1\nend\np found",
+        "output": "7",
+        "answer": "The first number greater than 5 ends the loop with that number. A threshold of 20 exhausts the array and reaches break nil. An empty array reaches the same exit before reading an entry."
+      },
+      {
+        "id": "natural-end",
+        "title": "Compare condition termination with a valued break",
+        "task": "Predict both results. Change both loop limits to 1 so neither reaches count 2. Does either body's final expression become the loop result?",
+        "code": "count = 0\nnatural = while count < 3\n  count = count + 1\nend\np natural\ncount = 0\nstopped = while count < 3\n  count = count + 1\n  break count if count == 2\nend\np stopped",
+        "output": "nil\n2",
+        "answer": "The first while ends through its condition and produces nil. The second uses break count and produces 2. With limits of 1, both finish through their conditions and produce nil rather than the last assigned count."
+      }
+    ],
+    "pitfall": "A loop body's last expression is not automatically the result of the whole repetition. Supply a break value when that is the result you need, and provide an exit for unsuccessful cases too.",
+    "refs": ["Kernel#loop", "Control Expressions"],
+    "remaining": ""
   },
   {
     "slug": "classes",
@@ -1031,9 +1246,51 @@
     "remaining": ""
   },
   {
+    "slug": "case-dispatch",
+    "title": "Route a value by category or range",
+    "chapter": "Choose a Handler for Data",
+    "goal": "Use case/when to select a handler by several possible values, a numeric range or a class.",
+    "paragraphs": [
+      "When several kinds of input need different handling, case/when can describe their categories directly. In addition to literal choices such as \"save\", a when can use a Range or a class. A numeric range checks whether a value lies within its bounds; a class such as Integer checks whether the value is an instance of that class or a subclass.",
+      "For case input with when matcher, Ruby tests matcher === input. The matcher is the receiver, not the input, and === does not universally mean strict equality. Range and Module supply category-matching behavior; classes use Module's implementation. The first matching when wins, so put a narrow range before a broader range or class that would also accept the same value.",
+      "Separate several alternatives in one when with commas when they should share a handler. case/when chooses by these matchers without destructuring a collection. Use case/in when the next lesson's goal is to check a Hash's shape and bind its entries to variables."
+    ],
+    "code": "input = 14\nlabel = case input\nwhen 0..9\n  \"small number\"\nwhen 10..99\n  \"medium number\"\nwhen Integer\n  \"other integer\"\nwhen String\n  \"text\"\nelse\n  \"unsupported\"\nend\nputs label",
+    "output": "medium number",
+    "experiments": [
+      {
+        "id": "overlapping",
+        "title": "Order overlapping categories",
+        "task": "Predict the selected label. Move the 10..19 branch before 0..99, then try 15 and 25. Which inputs need the narrow branch to come first?",
+        "code": "input = 15\nlabel = case input\nwhen 0..99\n  \"general\"\nwhen 10..19\n  \"special\"\nelse\n  \"outside\"\nend\nputs label",
+        "output": "general",
+        "answer": "The broad range initially matches first, so the narrow branch is never reached for 15. Moving 10..19 first lets 15 select special while 25 still selects general."
+      },
+      {
+        "id": "alternatives",
+        "title": "Give several choices the same handler",
+        "task": "Predict the response. Add \"retry\" to the first when and test it, then change command to an unrecognized string.",
+        "code": "command = \"resume\"\nmessage = case command\nwhen \"start\", \"resume\"\n  \"Run job\"\nwhen \"pause\", \"stop\"\n  \"Hold job\"\nelse\n  \"Unknown command\"\nend\nputs message",
+        "output": "Run job",
+        "answer": "Each comma-separated matcher is an alternative for the same branch. Adding retry there gives it the shared Run job handler; an unmatched string reaches else."
+      },
+      {
+        "id": "matcher-receiver",
+        "title": "Call the matcher, not the input",
+        "task": "Predict both comparisons. Change input to \"7\", then compare Integer === input with String === input. Does matching a class convert the value?",
+        "code": "input = 7\np(Integer === input)\np(input === Integer)",
+        "output": "true\nfalse",
+        "answer": "Integer === input checks the input's class membership. Reversing receiver and argument instead calls the integer's equality-like matcher and does not perform that class test. A string containing digits is still a String; class matching does not convert it."
+      }
+    ],
+    "pitfall": "Ruby's === is matcher-dependent, not a universal strict-equality operator. case/when uses matcher === input and stops at its first matching branch.",
+    "refs": ["Control Expressions", "Range", "Module"],
+    "remaining": ""
+  },
+  {
     "slug": "pattern-matching",
     "title": "Match structured data",
-    "chapter": "Branch on Data Structure",
+    "chapter": "Choose a Handler for Data",
     "goal": "Select a branch using the shape and values of a Hash.",
     "paragraphs": [
       "Pattern matching examines a value’s structure. In a case/in expression, a hash pattern can require particular keys and bind values to local variables. This is useful when handling data with several possible shapes.",
