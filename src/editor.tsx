@@ -1,8 +1,7 @@
 import { useColorMode } from "@chakra-ui/react";
 import Editor, { loader } from "@monaco-editor/react";
-import * as monaco from "monaco-editor/editor/editor.api.js";
+import { monaco, rubyEditorTheme } from "./ruby-highlighting";
 import type { editor as MonacoEditor, Position } from "monaco-editor";
-import "monaco-editor/languages/definitions/ruby/register.js";
 import "monaco-editor/editor/contrib/suggest/browser/suggestController.js";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
 import { useEffect, useRef, useState } from "react";
@@ -176,7 +175,7 @@ export default function RubyEditor({
     <Editor
       language="ruby"
       height="100%"
-      theme={colorMode === "light" ? "vs" : "vs-dark"}
+      theme={rubyEditorTheme(colorMode)}
       path={path}
       value={code}
       onChange={(value) => onChange(value ?? "")}

@@ -3,21 +3,22 @@ import { expect, test } from "@playwright/test";
 for (const theme of [
   {
     mode: "light",
-    keyword: "rgb(138, 25, 21)",
-    string: "rgb(37, 99, 61)",
-    number: "rgb(117, 66, 160)",
-    comment: "rgb(92, 101, 86)",
+    keyword: "rgb(0, 0, 255)",
+    string: "rgb(163, 21, 21)",
+    number: "rgb(9, 134, 88)",
+    comment: "rgb(0, 128, 0)",
   },
   {
     mode: "dark",
-    keyword: "rgb(245, 169, 167)",
-    string: "rgb(167, 214, 174)",
-    number: "rgb(209, 179, 241)",
-    comment: "rgb(173, 183, 164)",
+    keyword: "rgb(86, 156, 214)",
+    string: "rgb(206, 145, 120)",
+    number: "rgb(181, 206, 168)",
+    comment: "rgb(96, 139, 78)",
   },
 ]) {
-  test(`Ruby highlighting uses the ${theme.mode} theme while remaining editable and runnable`, async ({
+  test(`Ruby highlighting matches the full Playground in ${theme.mode} mode`, async ({
     page,
+    context,
   }) => {
     await page.addInitScript(
       (mode) => localStorage.setItem("chakra-ui-color-mode", mode),
@@ -34,38 +35,87 @@ for (const theme of [
       "textContent",
       code,
     );
-    await expect(highlighted.locator(".token.keyword").first()).toHaveCSS(
-      "color",
-      theme.keyword,
-    );
-    await expect(highlighted.locator(".token.string").first()).toHaveCSS(
-      "color",
-      theme.string,
-    );
-    await expect(highlighted.locator(".token.number")).toHaveCSS(
-      "color",
-      theme.number,
-    );
-    await expect(highlighted.locator(".token.comment")).toHaveCSS(
-      "color",
-      theme.comment,
-    );
+    const cases = [
+      { text: /^def$/, color: theme.keyword },
+      { text: /^"map"$/, color: theme.string },
+      { text: /^2$/, color: theme.number },
+      { text: /^#\snote$/, color: theme.comment },
+    ];
+    for (const item of cases) {
+      await expect(
+        highlighted.locator("code > span").filter({ hasText: item.text }),
+      ).toHaveCSS("color", item.color);
+    }
+    await editor.selectText();
+    expect(
+      await editor.evaluate((el) => ({
+        start: (el as HTMLTextAreaElement).selectionStart,
+        end: (el as HTMLTextAreaElement).selectionEnd,
+        selectedColor: getComputedStyle(el, "::selection").color,
+      })),
+    ).toEqual({
+      start: 0,
+      end: code.length,
+      selectedColor:
+        theme.mode === "light" ? "rgb(0, 0, 0)" : "rgb(212, 212, 212)",
+    });
     await expect(highlighted).toHaveAttribute("aria-hidden", "true");
     await expect(page.getByTestId("lesson-output")).toHaveText(
       "Run the code to see what happens.",
     );
     await page.getByRole("button", { name: "Run code", exact: true }).click();
     await expect(page.getByTestId("lesson-output")).toHaveText("map");
+    const popup = context.waitForEvent("page");
+    await page
+      .getByRole("link", { name: "Continue in full Playground" })
+      .click();
+    const full = await popup;
+    await expect(full.locator(".monaco-editor .view-lines")).toBeVisible();
+    for (const item of cases) {
+      // Compare actual rendered tokens, not a second hand-maintained tutorial palette.
+      await expect(
+        full
+          .locator('.view-lines span[class*="mtk"]')
+          .filter({ hasText: item.text }),
+      ).toHaveCSS("color", item.color);
+    }
+    const tutorialBackground = await page
+      .locator(".ruby-code-editor")
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    await expect(full.locator(".monaco-editor").first()).toHaveCSS(
+      "background-color",
+      tutorialBackground,
+    );
+    await full.close();
     await page
       .getByRole("checkbox", { name: "Light theme" })
       .setChecked(theme.mode !== "light");
-    await expect(highlighted.locator(".token.keyword").first()).toHaveCSS(
+    await expect(
+      highlighted.locator("code > span").filter({ hasText: /^def$/ }),
+    ).toHaveCSS(
       "color",
-      theme.mode === "light" ? "rgb(245, 169, 167)" : "rgb(138, 25, 21)",
+      theme.mode === "light" ? "rgb(86, 156, 214)" : "rgb(0, 0, 255)",
     );
     await expect(editor).toHaveValue(code);
   });
 }
+
+test("editing and execution survive a failed shared-highlighter download", async ({
+  page,
+}) => {
+  await page.route("**/*ruby-highlighting*", (route) => route.abort());
+  const requested = page.waitForRequest((request) =>
+    request.url().includes("ruby-highlighting"),
+  );
+  await page.goto("/tutorial/4.0/strings/");
+  await requested;
+  const editor = page.getByRole("textbox", { name: "Ruby code" });
+  await expect(editor).toBeEditable();
+  await editor.fill('puts "fallback"');
+  await expect(page.locator(".ruby-highlight")).not.toBeVisible();
+  await page.getByRole("button", { name: "Run code", exact: true }).click();
+  await expect(page.getByTestId("lesson-output")).toHaveText("fallback");
+});
 
 test("highlighting follows sample drafts and Unicode edits without rewriting code", async ({
   page,
@@ -101,7 +151,7 @@ test("IME composition stays visible and restores highlighting after committing J
   await editor.press("ArrowLeft");
   await editor.dispatchEvent("compositionstart");
   await expect(page.locator(".ruby-highlight")).not.toBeVisible();
-  await expect(editor).toHaveCSS("color", "rgb(41, 37, 36)");
+  await expect(editor).toHaveCSS("color", "rgb(0, 0, 0)");
   await page.keyboard.insertText("日本語");
   await editor.dispatchEvent("compositionend", { data: "日本語" });
   await expect(page.locator(".ruby-highlight")).toBeVisible();

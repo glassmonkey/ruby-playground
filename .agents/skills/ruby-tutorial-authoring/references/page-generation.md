@@ -10,6 +10,10 @@ Inputs are `src/tutorial/data/lessons.json`, the shared chapter and redirect dat
 
 The common renderer owns layout, escaping, header controls, sidebar, references and previous/next links. Render basic Example and named application Experiments, with results obtained only by Run. Omit answer disclosures, author-only completeness notes and progress controls. SEO metadata and JSON-LD must derive from the same source and describe visible content. A content-only change should not fork shared UI per lesson.
 
+## Editor consistency
+
+Before adding lesson-editor highlighting, inspect the full Playground's existing Ruby language and theme implementation and reuse that pipeline. Input controls may differ, but do not introduce a second tokenizer or copied color palette. Compare actual rendered token colors and editor backgrounds in both light and dark modes against the full Playground; matching token names or generated classes alone does not prove visible consistency. Preserve source text, editing/execution, accessibility and the JavaScript-disabled fallback.
+
 ## Social images
 
 Every available course and lesson gets a 1200×630 PNG at its canonical path plus `og.png`. `src/tutorial/social-image.tsx` uses resolved JSON (`title`, `code`), the concrete Ruby version, the shared Ruby mark/design tokens and bundled font. Version overrides must be resolved before rendering. The normal Vite build writes the PNGs; development serves them from the same renderer. The card prominently labels RUBY TUTORIAL and depicts a code editor with a Run button to communicate browser-based practice. Show the basic Example code, visibly truncate excerpts, and do not print execution results. No manually authored per-lesson image or extra JSON image field is needed.

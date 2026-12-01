@@ -1,32 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import Prism from "prismjs";
-import "prismjs/components/prism-ruby.js";
+import { useEffect, useRef, useState } from "react";
+import type { RubyHighlightToken } from "../../ruby-highlighting";
 
-function renderTokens(tokens: (string | Prism.Token)[]): ReactNode {
-  return tokens.map((token, index) => {
-    if (typeof token === "string") return token;
-    return (
-      <span
-        key={index}
-        className={[
-          "token",
-          token.type,
-          ...(typeof token.alias === "string"
-            ? [token.alias]
-            : (token.alias ?? [])),
-        ].join(" ")}
-      >
-        {typeof token.content === "string"
-          ? token.content
-          : renderTokens(
-              Array.isArray(token.content) ? token.content : [token.content],
-            )}
-      </span>
-    );
-  });
-}
-
-/** Keep native editing, selection and accessibility; color only the mirrored text. */
+/** Native editing with the full Playground's Monaco Ruby tokens/theme, loaded client-side. */
 export default function RubyCodeEditor({
   id,
   code,
@@ -42,11 +17,48 @@ export default function RubyCodeEditor({
   const backdrop = useRef<HTMLPreElement>(null);
   const [enhanced, setEnhanced] = useState(false);
   const [composing, setComposing] = useState(false);
-  const highlighted = useMemo(
-    () => renderTokens(Prism.tokenize(code, Prism.languages.ruby)),
-    [code],
-  );
+  const [mode, setMode] = useState<"light" | "dark">("light");
+  const [highlighted, setHighlighted] = useState<{
+    code: string;
+    mode: "light" | "dark";
+    tokens: RubyHighlightToken[];
+  }>();
 
+  useEffect(() => {
+    const sync = () =>
+      setMode(
+        document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+      );
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    sync();
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function colorize() {
+      try {
+        const { highlightRuby } = await import("../../ruby-highlighting");
+        if (!active) return;
+        const tokens = await highlightRuby(code, mode);
+        if (active) setHighlighted({ code, mode, tokens });
+      } catch {
+        // Highlighting is an enhancement: failed chunks must not break editing/run.
+        if (active) setHighlighted(undefined);
+      }
+    }
+    void colorize();
+    return () => {
+      active = false;
+    };
+  }, [code, mode]);
+
+  const current = highlighted?.code === code && highlighted.mode === mode;
+  const ready = enhanced && !composing && current;
   const syncScroll = () => {
     if (input.current && backdrop.current) {
       backdrop.current.scrollTop = input.current.scrollTop;
@@ -59,7 +71,6 @@ export default function RubyCodeEditor({
     const pre = backdrop.current;
     if (!textarea || !pre || typeof ResizeObserver === "undefined") return;
     const resize = () => {
-      // Match the actual text viewport, excluding native scrollbars/resize handles.
       pre.style.width = `${textarea.clientWidth}px`;
       pre.style.height = `${textarea.clientHeight}px`;
       pre.scrollTop = textarea.scrollTop;
@@ -72,14 +83,22 @@ export default function RubyCodeEditor({
     return () => observer.disconnect();
   }, []);
 
-  useEffect(syncScroll, [code, composing, enhanced]);
+  useEffect(syncScroll, [code, composing, ready]);
 
   return (
     <div
-      className={`ruby-code-editor${enhanced && !composing ? " highlighted" : ""}`}
+      className={`ruby-code-editor monaco-editor${ready ? " highlighted" : ""}`}
     >
       <pre ref={backdrop} className="ruby-highlight" aria-hidden="true">
-        <code>{highlighted}</code>
+        <code>
+          {current
+            ? highlighted.tokens.map((token, index) => (
+                <span key={index} className={token.className}>
+                  {token.text}
+                </span>
+              ))
+            : code}
+        </code>
         {"\n"}
       </pre>
       <textarea

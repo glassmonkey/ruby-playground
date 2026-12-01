@@ -13,13 +13,6 @@ export const designTokens = {
     800: "#8a1915",
     900: "#5c100e",
   },
-  syntax: {
-    keyword: { default: "#8a1915", _dark: "#f5a9a7" },
-    string: { default: "#25633d", _dark: "#a7d6ae" },
-    number: { default: "#7542a0", _dark: "#d1b3f1" },
-    comment: { default: "#5c6556", _dark: "#adb7a4" },
-    name: { default: "#265b91", _dark: "#a6c8ed" },
-  },
   colors: {
     pageBg: { default: "#FAF7F1", _dark: "#171615" },
     panelBg: { default: "#ffffff", _dark: "#22201f" },
@@ -43,12 +36,6 @@ const themeVariables = (dark: boolean) => {
     code: colors.frameBg[mode],
     "button-text": colors.pageBg[dark ? "_dark" : "default"],
     "font-body": designTokens.font,
-    ...Object.fromEntries(
-      Object.entries(designTokens.syntax).map(([name, colors]) => [
-        `syntax-${name}`,
-        colors[mode],
-      ]),
-    ),
   };
   return `color-scheme:${dark ? "dark" : "light"};${Object.entries(variables)
     .map(([name, value]) => `--${name}:${value};`)

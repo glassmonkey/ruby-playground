@@ -607,6 +607,10 @@ nav[aria-label="Course contents"] .course-chapter {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.ruby-code-editor textarea {
+  background: var(--vscode-editor-background, var(--code));
+  color: var(--vscode-editor-foreground, var(--text));
+}
 .ruby-code-editor .ruby-highlight {
   display: none;
   position: absolute;
@@ -621,6 +625,11 @@ nav[aria-label="Course contents"] .course-chapter {
 .ruby-highlight code {
   font: inherit;
 }
+.ruby-code-editor.highlighted,
+.ruby-code-editor.highlighted .ruby-highlight {
+  background: var(--vscode-editor-background, var(--code));
+  color: var(--vscode-editor-foreground, var(--text));
+}
 .ruby-code-editor.highlighted .ruby-highlight {
   display: block;
 }
@@ -628,37 +637,20 @@ nav[aria-label="Course contents"] .course-chapter {
   position: relative;
   background: transparent;
   color: transparent;
-  caret-color: var(--text);
+  caret-color: var(--vscode-editorCursor-foreground, var(--text));
 }
 .ruby-code-editor.highlighted textarea::selection {
-  background: #80808055;
-  color: transparent;
-}
-.ruby-highlight .token.keyword,
-.ruby-highlight .token.boolean,
-.ruby-highlight .token.constant {
-  color: var(--syntax-keyword);
-}
-.ruby-highlight .token.string,
-.ruby-highlight .token.symbol,
-.ruby-highlight .token.regex {
-  color: var(--syntax-string);
-}
-.ruby-highlight .token.interpolation {
-  color: var(--text);
-}
-.ruby-highlight .token.number {
-  color: var(--syntax-number);
-}
-.ruby-highlight .token.comment {
-  color: var(--syntax-comment);
-}
-.ruby-highlight .token.function,
-.ruby-highlight .token.class-name,
-.ruby-highlight .token.builtin {
-  color: var(--syntax-name);
+  background: var(--vscode-editor-selectionBackground, #80808055);
+  color: var(
+    --vscode-editor-selectionForeground,
+    var(--vscode-editor-foreground, var(--text))
+  );
 }
 @media (forced-colors: active) {
+  .ruby-code-editor.monaco-editor {
+    forced-color-adjust: auto;
+    background: Canvas;
+  }
   .ruby-code-editor.highlighted .ruby-highlight {
     display: none;
   }
