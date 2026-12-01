@@ -59,7 +59,12 @@ type TypeInferenceCase = {
   output: string;
 };
 
-const versions = ["3.3", "4.0"] as const;
+const versions = ["3.3", "3.4", "4.0"] as const;
+const coreVersions = {
+  "3.3": "3.4.0",
+  "3.4": "3.8.0",
+  "4.0": "3.10.0",
+} as const;
 
 async function waitForHeldCompletionForSource(
   page: Page,
@@ -659,6 +664,52 @@ for (const version of versions) {
     }
   });
 }
+
+test("TypeProf switches core snapshots with Ruby 3.3, 3.4, 4.0, and back", async ({
+  page,
+}) => {
+  await watchAnalysisWorkers(page);
+  await page.goto(codeOnlyUrl("", "3.3"));
+
+  let previousWorkerId: number | undefined;
+  let readyCount = 0;
+  for (const [index, version] of (
+    ["3.3", "3.4", "4.0", "3.3"] as const
+  ).entries()) {
+    if (index > 0) {
+      readyCount = (await lspObservations(page)).filter(
+        (event) => event.direction === "ready",
+      ).length;
+      await page.getByLabel("Ruby version").selectOption(version);
+    }
+    const ready = await waitForReadyVersion(
+      page,
+      version,
+      readyCount,
+      previousWorkerId,
+    );
+    expect(ready.coreVersion).toBe(coreVersions[version]);
+    expect(ready.wasmSha256).toMatch(/^[a-f0-9]{64}$/);
+    previousWorkerId = ready.workerId as number;
+
+    await expect(page.getByRole("listbox", { name: "Suggest" })).toBeHidden();
+    await editRuby(page, `puts "ruby-${version}".`);
+    const responseStart = (await lspObservations(page)).length;
+    const source = `puts "ruby-${version}".upc`;
+    const insertion = await typeAndSelectTypeProfCandidate(page, {
+      prefix: "upc",
+      label: "upcase",
+      detailPattern: /String#upcase/,
+      responseStart,
+      workerId: previousWorkerId,
+      source,
+      expectedPosition: { line: 0, character: source.length },
+    });
+    expect(insertion.item.textEdit?.newText).toBe("upcase");
+    await expectEditorSource(page, `puts "ruby-${version}".upcase`);
+    await expectRubyOutput(page, `RUBY-${version.toUpperCase()}\n`);
+  }
+});
 
 test("TypeProf correlates an API-negative response after releasing an older positive response", async ({
   page,

@@ -12,6 +12,7 @@ DEST = File.join(ROOT, "assets", "lsp")
 CACHE = File.join(ROOT, "build", "lsp-analysis")
 CORE_GEMS = {
   "3.3" => { version: "3.4.0", sha256: "51c628482a9fa48ab8f14b861cc109f6d7d6339ceacf1ad826b02ec2a98c8b80", core_sha256: "d6ecbf1415cf80978f6ed528c9dca8fec204d563604a6dbd9447c72e40818120" },
+  "3.4" => { version: "3.8.0", sha256: "466b49836beddf32771099fbb4acdacb174e7d88b047dbabb2480e81d55ccfb4", core_sha256: "04a94ef7a2eb037919a6754ced98bfa6a9f9c897ab3c8fa6a886659e8c4b5880" },
   "4.0" => { version: "3.10.0", sha256: "e75b5f1313c71c9ee0fcea68bf97d3e5fe8ec7a641d4b5cd18bbc28c94ddf298", core_sha256: "95a8daa87b42345515c21564b83df904ba6e0931bf1857210b8bdf34b6e8d396" },
 }.freeze
 TYPEPROF = {
@@ -125,7 +126,7 @@ end
 notice = <<~NOTICE
   Ruby Playground analysis runtime distribution
   TypeProf 0.33.2 / Ruby 4.0.0 / ruby.wasm 2.10.1 / Prism 1.7.0
-  RBS core: 3.4.0 for Ruby 3.3; 3.10.0 for Ruby 4.0
+  RBS core: Ruby 3.3: 3.4.0; Ruby 3.4: 3.8.0; Ruby 4.0: 3.10.0
 
   Runtime gem notices and license texts:
 NOTICE
@@ -146,8 +147,9 @@ NOTICE
 end
 notice << <<~RBS_NOTICE
 
-  RBS core signature files are included in versioned/core-3.3.json.gz and
-  versioned/core-4.0.json.gz. Their licenses are available as
+  RBS core signature files are included in versioned/core-3.3.json.gz,
+  versioned/core-3.4.json.gz, and versioned/core-4.0.json.gz. Their licenses
+  are available as
   versioned/RBS-COPYING and versioned/RBS-BSDL. The Ruby/ruby.wasm runtime
   notice is in /licenses/ruby-wasm-NOTICE.
 RBS_NOTICE

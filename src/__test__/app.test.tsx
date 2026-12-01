@@ -423,9 +423,9 @@ describe("playground UI", () => {
     });
     expect(
       screen.getByRole("status", {
-        name: "Code completion status: Unavailable for Ruby 3.4",
+        name: "Code completion status: Loading",
       }).textContent,
-    ).toBe("Unavailable for Ruby 3.4");
+    ).toBe("Loading");
 
     fireEvent.change(screen.getByLabelText("Ruby version"), {
       target: { value: "4.0" },

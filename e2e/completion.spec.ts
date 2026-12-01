@@ -2287,18 +2287,26 @@ test("OFF and Ruby version changes dispose and recreate analysis workers", async
     .poll(async () => (await analysisWorkerUrls(page)).length)
     .toBe(2);
 
-  await page.getByLabel("Ruby version").selectOption("3.4");
-  await expect(page.getByLabel("Ruby version")).toHaveValue("3.4");
+  await page.getByLabel("Ruby version").selectOption("3.2");
+  await expect(page.getByLabel("Ruby version")).toHaveValue("3.2");
   await expect(
-    page.getByText("Unavailable for Ruby 3.4", { exact: true }),
+    page.getByText("Unavailable for Ruby 3.2", { exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByText(
+      "Code completion is unavailable for Ruby 3.2. You can still run your code.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await editRuby(page, "puts RUBY_VERSION");
+  await expectRubyOutput(page, "3.2.4\n");
   await expect
     .poll(async () => (await analysisWorkerTerminations(page)).length)
     .toBe(2);
   expect(await analysisWorkerUrls(page)).toHaveLength(2);
   await expect(page.getByRole("listbox", { name: "Suggest" })).toBeHidden();
   await page.screenshot({
-    path: testInfo.outputPath("unsupported-disposed-worker.png"),
+    path: testInfo.outputPath("ruby-3.2-completion-unavailable.png"),
   });
 
   await page.getByLabel("Ruby version").selectOption("3.3");
@@ -2702,7 +2710,7 @@ test("completion OFF skips analysis assets on first load, reload, and history na
   );
 });
 
-test("all unsupported Ruby versions keep execution available without analysis assets", async ({
+test("Ruby 3.2 and 4.1 keep execution available without analysis assets", async ({
   page,
 }, testInfo) => {
   test.setTimeout(90_000);
@@ -2715,7 +2723,6 @@ test("all unsupported Ruby versions keep execution available without analysis as
 
   for (const [version, patch] of [
     ["3.2", "3.2.4"],
-    ["3.4", "3.4.1"],
     ["4.1", "4.1.0"],
   ]) {
     await page.goto(codeOnlyUrl("", version));
@@ -2723,6 +2730,21 @@ test("all unsupported Ruby versions keep execution available without analysis as
     await expect(
       page.getByText(`Unavailable for Ruby ${version}`, { exact: true }),
     ).toBeVisible();
+    if (version === "3.2") {
+      await expect(
+        page.getByText(
+          "Code completion is unavailable for Ruby 3.2. You can still run your code.",
+          { exact: true },
+        ),
+      ).toBeVisible();
+    } else {
+      await expect(
+        page.getByText(
+          "Code completion is unavailable for Ruby 3.2. You can still run your code.",
+          { exact: true },
+        ),
+      ).toHaveCount(0);
+    }
     await editRuby(page, "puts RUBY_VERSION");
     await expectRubyOutput(page, `${patch}\n`);
     await page.screenshot({

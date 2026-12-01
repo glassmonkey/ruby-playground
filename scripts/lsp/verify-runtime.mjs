@@ -16,6 +16,40 @@ const assets = new URL("../../assets/lsp/", import.meta.url);
 const manifest = JSON.parse(
   await readFile(new URL("manifest.json", assets), "utf8"),
 );
+const expectedCores = {
+  3.3: {
+    rbs: "3.4.0",
+    gemSha256:
+      "51c628482a9fa48ab8f14b861cc109f6d7d6339ceacf1ad826b02ec2a98c8b80",
+    sha256: "d6ecbf1415cf80978f6ed528c9dca8fec204d563604a6dbd9447c72e40818120",
+  },
+  3.4: {
+    rbs: "3.8.0",
+    gemSha256:
+      "466b49836beddf32771099fbb4acdacb174e7d88b047dbabb2480e81d55ccfb4",
+    sha256: "04a94ef7a2eb037919a6754ced98bfa6a9f9c897ab3c8fa6a886659e8c4b5880",
+  },
+  "4.0": {
+    rbs: "3.10.0",
+    gemSha256:
+      "e75b5f1313c71c9ee0fcea68bf97d3e5fe8ec7a641d4b5cd18bbc28c94ddf298",
+    sha256: "95a8daa87b42345515c21564b83df904ba6e0931bf1857210b8bdf34b6e8d396",
+  },
+};
+assert.deepEqual(
+  Object.fromEntries(
+    Object.entries(manifest.core).map(([version, core]) => [
+      version,
+      {
+        rbs: core.rbs,
+        gemSha256: core.gemSha256,
+        sha256: core.sha256,
+      },
+    ]),
+  ),
+  expectedCores,
+  "Versioned RBS core sources and canonical hashes must match the selected Ruby snapshots.",
+);
 assert.deepEqual(manifest.typeprof, {
   version: "0.33.2",
   sha256: "aa777c684d578ed27dc3e5d4bc4104c9eb5a76eedf7f5dd3366d571eaa6ca7c3",
@@ -26,6 +60,22 @@ assert.deepEqual(manifest.typeprof, {
     { name: "rbs", requirement: ">= 3.6.0" },
   ],
 });
+const coreAssets = {};
+for (const [version, expected] of Object.entries(expectedCores)) {
+  const corePath = `versioned/core-${version}.json`;
+  const coreBytes = await assetBytes(corePath);
+  const core = JSON.parse(new TextDecoder().decode(coreBytes));
+  const metadata = manifest.core[version];
+  assert.equal(metadata.rbs, expected.rbs);
+  assert.equal(Object.keys(core).length, metadata.files);
+  assert.equal(coreBytes.byteLength, metadata.bytes);
+  assert.equal(sha256(coreBytes), expected.sha256);
+  coreAssets[version] = {
+    rbs: expected.rbs,
+    files: Object.keys(core).length,
+    sha256: expected.sha256,
+  };
+}
 const wasm = await assetBytes("typeprof-analysis.wasm");
 const adapter = new TextDecoder().decode(
   await assetBytes("analysis_server.rb"),
@@ -38,11 +88,12 @@ const metrics = {
   wasmBytes: wasm.byteLength,
   wasmSha256: manifest.files["typeprof-analysis.wasm"].sha256,
   typeprof: manifest.typeprof,
+  coreAssets,
   boots: [],
   checks: [],
 };
 
-for (const version of ["3.3", "4.0", "3.3"]) {
+for (const version of ["3.3", "3.4", "4.0", "3.3"]) {
   const corePath = `versioned/core-${version}.json`;
   const core = JSON.parse(new TextDecoder().decode(await assetBytes(corePath)));
   const coreBytes = await assetBytes(corePath);
@@ -60,6 +111,14 @@ for (const version of ["3.3", "4.0", "3.3"]) {
   vm.eval('require "/bundle/setup"');
   vm.eval(versionAdapter);
   vm.eval(adapter);
+  const runtimeIdentity = {
+    ruby: vm.eval("RUBY_VERSION").toString(),
+    prism: vm.eval("Prism::VERSION").toString(),
+    typeprof: vm.eval("TypeProf::VERSION").toString(),
+  };
+  assert.equal(runtimeIdentity.ruby, manifest.analysisRuby);
+  assert.equal(runtimeIdentity.prism, manifest.prism.version);
+  assert.equal(runtimeIdentity.typeprof, manifest.typeprof.version);
   const server = vm.eval(
     `PlaygroundTypeProf.new(${rubyString(version)}, "/versioned-core")`,
   );
@@ -70,6 +129,7 @@ for (const version of ["3.3", "4.0", "3.3"]) {
   assert.equal(coreSha256, manifest.files[corePath].sha256);
   metrics.boots.push({
     version,
+    runtimeIdentity,
     coreSha256,
     coreFiles: Object.keys(core).length,
   });
@@ -281,7 +341,7 @@ for (const version of ["3.3", "4.0", "3.3"]) {
       text: "Ractor.yi",
       position: { line: 0, character: 9 },
       label: "yield",
-      present: version === "3.3",
+      present: version === "3.3" || version === "3.4",
     },
     {
       name: "fiber-raise",
@@ -472,6 +532,7 @@ assert.deepEqual(
   metrics.boots.map(({ coreSha256 }) => coreSha256),
   [
     manifest.files["versioned/core-3.3.json"].sha256,
+    manifest.files["versioned/core-3.4.json"].sha256,
     manifest.files["versioned/core-4.0.json"].sha256,
     manifest.files["versioned/core-3.3.json"].sha256,
   ],

@@ -20,11 +20,11 @@ whose lessons run code in the page.
   standard error and exceptions appear in the Output panel as plain text. Use
   `puts` or `p` to print values; expression return values are not shown
   automatically.
-- Ruby code completion. The main editor uses TypeProf 0.33.2 for Ruby 3.3 and
-  4.0. Completion is enabled by default and can be turned off in the editor
-  controls. Unsupported Ruby versions keep editing and execution available
-  without downloading analysis assets. Shared URLs save the disabled state as
-  `ac=0`.
+- Ruby code completion. The main editor uses TypeProf 0.33.2 with versioned
+  RBS core snapshots for Ruby 3.3, 3.4 and 4.0. Completion is enabled by default
+  for those versions and can be turned off in the editor controls. Ruby 3.2
+  keeps editing and execution without analysis downloads and shows an
+  availability note. Shared URLs save the disabled state as `ac=0`.
 - Ruby versions. Choose from several Ruby versions, including a development
   snapshot. The selector shows the exact bundled patch version, and a panel
   shows the running VM's version, platform, encoding, release date and revision.
@@ -62,16 +62,35 @@ whose lessons run code in the page.
 - The runtimes are official ruby.wasm builds. They can be older than the latest
   Ruby patch releases and can lack recent security fixes. The selector shows
   the exact patch version.
-- Ruby completion uses the matching RBS core for Ruby 3.3 or 4.0. Completion is
-  unavailable for Ruby 3.2, 3.4 and 4.1, and the signature data can omit APIs
-  that are not present in its RBS release.
+- Ruby completion is unavailable for Ruby 3.2 and 4.1. Both versions keep
+  editing and execution available without loading analysis assets. RBS
+  signatures can omit APIs that are not present in their release snapshot.
 - TypeProf completion is inference-based, not a complete model of Ruby method
   visibility or every nested implicit call. The matching RBS core filters
   private core methods according to its signatures, but an explicit receiver
   may still show a user-defined private method such as `Box#hidden`. Nested
   implicit calls are also outside the verified behavior. This limitation is
-  separate from the tested Ruby 3.3/4.0 prefix insertion, suffix preservation,
+  separate from the tested Ruby 3.3/3.4/4.0 prefix insertion, suffix preservation,
   and `self` inference cases.
+
+## Versioned completion snapshots
+
+The analysis VM stays Ruby 4.0.0. The selected Ruby version chooses the Prism
+target and RBS core snapshot independently of that host VM:
+
+| Selected Ruby | Completion                                             | Prism target | RBS core | RBS gem SHA-256                                                    | Canonical core SHA-256                                             |
+| ------------- | ------------------------------------------------------ | ------------ | -------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| 3.2           | Unavailable; execution continues without LSP downloads | —            | —        | —                                                                  | —                                                                  |
+| 3.3           | Enabled                                                | 3.3          | 3.4.0    | `51c628482a9fa48ab8f14b861cc109f6d7d6339ceacf1ad826b02ec2a98c8b80` | `d6ecbf1415cf80978f6ed528c9dca8fec204d563604a6dbd9447c72e40818120` |
+| 3.4           | Enabled                                                | 3.4          | 3.8.0    | `466b49836beddf32771099fbb4acdacb174e7d88b047dbabb2480e81d55ccfb4` | `04a94ef7a2eb037919a6754ced98bfa6a9f9c897ab3c8fa6a886659e8c4b5880` |
+| 4.0           | Enabled                                                | 4.0          | 3.10.0   | `e75b5f1313c71c9ee0fcea68bf97d3e5fe8ec7a641d4b5cd18bbc28c94ddf298` | `95a8daa87b42345515c21564b83df904ba6e0931bf1857210b8bdf34b6e8d396` |
+
+The checked-in `assets/lsp/versioned/core-*.json.gz` files are generated from
+fixed RBS gem archives. `scripts/lsp/build-assets.rb` verifies each archive
+hash and canonical core hash before generating the compressed files and
+manifest. Local asset updates use `npm run lsp:build`; CI verifies the tracked
+assets with `npm run lsp:verify` and does not rebuild or download the analysis
+WASM.
 
 ## Ruby completion verification
 
@@ -114,7 +133,7 @@ The earlier completion E2E covers natural `upcase` and `greeting` insertion and 
 execution, `put`→`puts`, midline suffix preservation, Japanese and emoji UTF-16
 positions, `Mine#rfind` shadowing/removal, version-specific API candidates,
 the Fiber details matrix, completion OFF and URL/history restoration, initial
-OFF without LSP asset fetch, unsupported versions 3.2/3.4/4.1, analysis failure,
+OFF without LSP asset fetch, unsupported versions 3.2/4.1, analysis failure,
 Worker disposal/recreation, no-result behavior, and a forced completion
 response delivered after OFF disposes its Worker. The late-response test is
 E2E-only instrumentation; no production editor, client or Worker code is
@@ -295,7 +314,7 @@ full suite. Evidence archives:
 - Ruby 3.3 Array#first: `test-results/archive/6ff59474f61eed6272313063f09daad21e8759d0/typeprof-array-first-33-run1/`.
 
 At current public head `9175e54`, six more isolated regression checks passed:
-completion OFF on first load/reload/back navigation, unsupported 3.2/3.4/4.1
+completion OFF on first load/reload/back navigation, unsupported 3.2/4.1
 execution without LSP assets, analysis initialization failure fallback,
 forced late responses after OFF, code-only history with ready suggestions, and
 no-match editing/execution. Archives are:

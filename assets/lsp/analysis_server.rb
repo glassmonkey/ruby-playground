@@ -258,7 +258,11 @@ class PlaygroundTypeProfServer < TypeProf::LSP::Server
 end
 
 class PlaygroundTypeProf
-  SUPPORTED_TARGETS = { "3.3" => "3.4.0", "4.0" => "3.10.0" }.freeze
+  SUPPORTED_TARGETS = {
+    "3.3" => "3.4.0",
+    "3.4" => "3.8.0",
+    "4.0" => "3.10.0",
+  }.freeze
   ANALYSIS_DOCUMENT_URI = "file:///playground/main.rb".freeze
   EDITOR_FILE_URIS = %w[file:///main.rb file:///Gemfile].freeze
   MONACO_DOCUMENT_URI = /\Ainmemory:\/\/model\/[A-Za-z0-9_-]+\z/.freeze

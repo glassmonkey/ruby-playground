@@ -1,6 +1,6 @@
 Ruby Playground analysis runtime distribution
 TypeProf 0.33.2 / Ruby 4.0.0 / ruby.wasm 2.10.1 / Prism 1.7.0
-RBS core: 3.4.0 for Ruby 3.3; 3.10.0 for Ruby 4.0
+RBS core: Ruby 3.3: 3.4.0; Ruby 3.4: 3.8.0; Ruby 4.0: 3.10.0
 
 Runtime gem notices and license texts:
 
@@ -1531,8 +1531,9 @@ js 2.10.1 — MIT
 https://github.com/ruby/ruby.wasm
 No separate license text is shipped with this gem.
 
-RBS core signature files are included in versioned/core-3.3.json.gz and
-versioned/core-4.0.json.gz. Their licenses are available as
+RBS core signature files are included in versioned/core-3.3.json.gz,
+versioned/core-3.4.json.gz, and versioned/core-4.0.json.gz. Their licenses
+are available as
 versioned/RBS-COPYING and versioned/RBS-BSDL. The Ruby/ruby.wasm runtime
 notice is in /licenses/ruby-wasm-NOTICE.
 

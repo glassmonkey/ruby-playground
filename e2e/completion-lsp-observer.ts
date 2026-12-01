@@ -431,6 +431,7 @@ export function installCompletionWorkerObserver(
         const response = (event as MessageEvent<unknown>).data as {
           type?: string;
           version?: string;
+          coreVersion?: string;
           wasmSha256?: string;
           timings?: unknown;
           token?: number;
@@ -448,6 +449,7 @@ export function installCompletionWorkerObserver(
             workerId,
             workerUrl: resolvedUrl.pathname,
             version: response.version,
+            coreVersion: response.coreVersion,
             wasmSha256: response.wasmSha256,
             timings: response.timings,
             error: response.error,
