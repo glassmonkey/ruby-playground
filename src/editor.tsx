@@ -4,6 +4,7 @@ import { monaco, rubyEditorTheme } from "./ruby-highlighting";
 import type { editor as MonacoEditor, Position } from "monaco-editor";
 import "monaco-editor/editor/contrib/suggest/browser/suggestController.js";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
+import "./editor.css";
 import { useEffect, useRef, useState } from "react";
 import { CompletionClient } from "./lsp/client";
 import { requestForStableSnapshot } from "./lsp/completion-request";
@@ -55,6 +56,20 @@ export default function RubyEditor({
       editorModelGeneration.current += 1;
     });
     return () => subscription.dispose();
+  }, [editorReady]);
+
+  useEffect(() => {
+    const activeEditor = editor.current;
+    const pageWindow = activeEditor?.getDomNode()?.ownerDocument.defaultView;
+    if (!editorReady || !activeEditor || !pageWindow) return;
+
+    const closeSuggestionsOnPageScroll = () =>
+      activeEditor.trigger("page-scroll", "hideSuggestWidget", null);
+    pageWindow.addEventListener("scroll", closeSuggestionsOnPageScroll, {
+      passive: true,
+    });
+    return () =>
+      pageWindow.removeEventListener("scroll", closeSuggestionsOnPageScroll);
   }, [editorReady]);
 
   useEffect(() => {
@@ -189,6 +204,7 @@ export default function RubyEditor({
         tabFocusMode: true,
         minimap: { enabled: false },
         automaticLayout: true,
+        fixedOverflowWidgets: true,
         fontSize: 15,
         scrollBeyondLastLine: false,
         wordWrap: "on",

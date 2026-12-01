@@ -2,7 +2,11 @@
 require "prism"
 
 module PlaygroundRubyVersion
-  TARGETS = { "3.3" => "3.3", "4.0" => "4.0" }.freeze
+  TARGETS = {
+    "3.3" => "3.3",
+    "3.4" => "3.4",
+    "4.0" => "4.0",
+  }.freeze
 
   class << self
     attr_accessor :target, :core_root

@@ -197,6 +197,8 @@ function createTestContext() {
   let model = makeModel();
   const statuses: string[] = [];
   const providerDispose = vi.fn();
+  const editorDomNode = document.createElement("div");
+  const editorTrigger = vi.fn();
   let position: { lineNumber: number; column: number } = {
     lineNumber: 1,
     column: 3,
@@ -206,6 +208,8 @@ function createTestContext() {
   harness.editorInstance = {
     getModel: () => model as unknown as editor.ITextModel,
     getPosition: () => position,
+    getDomNode: () => editorDomNode,
+    trigger: editorTrigger,
     onDidChangeModel: (listener: () => void) => {
       onModelChange = listener;
       return { dispose: vi.fn() };
@@ -238,6 +242,8 @@ function createTestContext() {
     worker,
     statuses,
     providerDispose,
+    editorTrigger,
+    ownerWindow: editorDomNode.ownerDocument.defaultView!,
     setPosition: (nextPosition: { lineNumber: number; column: number }) => {
       position = nextPosition;
     },
@@ -262,6 +268,27 @@ describe("RubyEditor unmount cleanup", () => {
     cleanup();
     vi.useRealTimers();
     vi.unstubAllGlobals();
+  });
+
+  it("hides suggestions on page scroll and removes the listener on unmount", () => {
+    // Arrange
+    const sut = createTestContext();
+
+    // Act
+    act(() => sut.ownerWindow.dispatchEvent(new Event("scroll")));
+
+    // Assert
+    expect(sut.editorTrigger).toHaveBeenCalledTimes(1);
+    expect(sut.editorTrigger).toHaveBeenCalledWith(
+      "page-scroll",
+      "hideSuggestWidget",
+      null,
+    );
+
+    // Cleanup is observable: a later page scroll must not call the editor.
+    sut.view.unmount();
+    act(() => sut.ownerWindow.dispatchEvent(new Event("scroll")));
+    expect(sut.editorTrigger).toHaveBeenCalledTimes(1);
   });
 
   it("terminates its analysis worker and disposes its Monaco provider when completion is pending", async () => {
