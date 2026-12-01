@@ -168,6 +168,19 @@ for (const release of releasePresentationCases) {
   }
 }
 
+test("initial page stays blank until JavaScript starts, matching PHP Playground", async ({
+  page,
+}) => {
+  await page.route("**/*", (route) =>
+    route.request().resourceType() === "script"
+      ? route.abort()
+      : route.continue(),
+  );
+  await page.goto("/");
+  await expect(page.locator("#root")).toBeEmpty();
+  await expect(page.locator("body")).toHaveText("");
+});
+
 test("initial HTML and share URLs expose the intended indexing signals", async ({
   page,
   request,
@@ -177,8 +190,8 @@ test("initial HTML and share URLs expose the intended indexing signals", async (
   expect(response.ok()).toBe(true);
   const html = await response.text();
   expect(html).toContain('<meta name="referrer" content="no-referrer"');
-  expect(html).toContain("<h1>Try Ruby in your browser</h1>");
-  expect(html.match(/<h1\b/g)).toHaveLength(1);
+  expect(html).toContain('<div id="root"></div>');
+  expect(html).not.toContain('id="static-description"');
   expect(html).toContain('property="og:title" content="Ruby Playground"');
   expect(html).toContain('name="twitter:card" content="summary_large_image"');
   expect(html).toContain(
@@ -201,14 +214,7 @@ test("initial HTML and share URLs expose the intended indexing signals", async (
   );
   expect(dimensions).toEqual({ width: 1200, height: 630 });
   expect(html).toContain("No installation or account required.");
-  const staticCode = await page.evaluate(
-    (source) =>
-      new DOMParser()
-        .parseFromString(source, "text/html")
-        .querySelector("#static-description code")?.textContent,
-    html,
-  );
-  expect(staticCode).toBe("ruby");
+
   expect(html).toMatch(
     /<link\s+rel="canonical"\s+href="https:\/\/ruby-play\.dev\/"\s*\/>/,
   );
