@@ -31,11 +31,13 @@
     "Array",
     "BasicObject",
     "Class",
+    "Date",
     "Enumerable",
     "FalseClass",
     "Float",
     "Hash",
     "Integer",
+    "JSON",
     "Kernel",
     "Module",
     "Method",
@@ -44,11 +46,16 @@
     "Object",
     "Proc",
     "Range",
+    "Regexp",
     "String",
     "Symbol",
     "TrueClass"
   ],
   "external": {
+    "Test::Unit assertions": {
+      "label": "Test::Unit assertion library: assert_equal and assert_raise",
+      "url": "https://test-unit.github.io/test-unit/en/Test/Unit/Assertions.html"
+    },
     "Ruby 3.2 conjunction semantics": {
       "label": "Ruby 3.2.4 language specs: && and and evaluation",
       "url": "https://github.com/ruby/ruby/blob/v3_2_4/spec/ruby/language/and_spec.rb"

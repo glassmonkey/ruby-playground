@@ -2,7 +2,7 @@
   {
     "slug": "output",
     "title": "Run Ruby and inspect values",
-    "chapter": "Run and Inspect Code",
+    "chapter": "Use Values, Conditions and Collections",
     "goal": "Run a short Ruby program and choose how to display its values.",
     "paragraphs": [
       "A Ruby program evaluates code in order. A value can be a number such as 12 or text inside quotes such as \"Welcome\". An expression produces a value: 12 + 3 adds two numbers. Press Run to execute the code in the editor.",
@@ -36,7 +36,7 @@
   {
     "slug": "variables",
     "title": "Name and reuse values",
-    "chapter": "Represent and Transform Values",
+    "chapter": "Use Values, Conditions and Collections",
     "goal": "Assign values to local variables and reuse those names in a program.",
     "paragraphs": [
       "An assignment gives a value a name: destination = \"Harbor\" assigns the string to the local variable destination. Write the name later to use its current value. The = sign performs assignment.",
@@ -69,7 +69,7 @@
   {
     "slug": "values",
     "title": "Calculate with numbers",
-    "chapter": "Represent and Transform Values",
+    "chapter": "Use Values, Conditions and Collections",
     "goal": "Use integer and floating-point arithmetic to calculate quantities.",
     "paragraphs": [
       "Whole numbers such as 18 are Integers. Numbers written with a decimal point, such as 18.0, are Floats. Use + to add, - to subtract, * to multiply and / to divide. These operations produce values you can assign or display.",
@@ -102,7 +102,7 @@
   {
     "slug": "strings",
     "title": "Build and transform text",
-    "chapter": "Represent and Transform Values",
+    "chapter": "Use Values, Conditions and Collections",
     "goal": "Combine values into messages and apply simple string operations.",
     "paragraphs": [
       "A String holds text. Double-quoted strings support interpolation: #{name} inserts the current value of name, and #{count + 1} inserts the value of that expression. This lets one message combine words and calculated values.",
@@ -136,7 +136,7 @@
   {
     "slug": "booleans",
     "title": "Represent yes, no and absence",
-    "chapter": "Represent and Transform Values",
+    "chapter": "Use Values, Conditions and Collections",
     "goal": "Read boolean results and distinguish false values from absent values.",
     "paragraphs": [
       "The values true and false represent yes-or-no results. A comparison such as tickets == 0 tests equality; tickets > 0 tests whether tickets is greater than zero. Each comparison produces a boolean that you can display with p.",
@@ -177,7 +177,7 @@
   {
     "slug": "symbols",
     "title": "Use symbols as labels",
-    "chapter": "Represent and Transform Values",
+    "chapter": "Use Values, Conditions and Collections",
     "goal": "Represent a named state with a symbol and compare it with other labels.",
     "paragraphs": [
       "A Symbol is a value used as a named label. Write a colon before a simple name, such as :waiting. A program can use a small vocabulary of symbols to describe states without treating those states as editable message text.",
@@ -211,7 +211,7 @@
   {
     "slug": "conditionals",
     "title": "Choose with conditions",
-    "chapter": "Choose and Repeat Actions",
+    "chapter": "Use Values, Conditions and Collections",
     "goal": "Choose an action by comparing values with if, elsif and case.",
     "paragraphs": [
       "Comparisons such as ==, !=, < and >= produce true or false. Use if to run code when a condition is true, elsif to try another condition, and else for the remaining situation. Ruby checks these branches in order and runs only the first matching branch. For a single action, you can put the condition last: puts \"Ready\" if ready == true.",
@@ -245,7 +245,7 @@
   {
     "slug": "conditional-values",
     "title": "Choose a value with a conditional expression",
-    "chapter": "Choose and Repeat Actions",
+    "chapter": "Use Values, Conditions and Collections",
     "goal": "Use a branch's result instead of repeating assignment or output in every branch.",
     "paragraphs": [
       "Ruby's if and case forms are expressions: they produce a value. The last expression evaluated in the selected branch supplies that value. Assigning the whole conditional lets you choose a value first, then use it in shared code after the branches.",
@@ -287,7 +287,7 @@
   {
     "slug": "logical-operators",
     "title": "Combine conditions and skip unnecessary work",
-    "chapter": "Choose and Repeat Actions",
+    "chapter": "Use Values, Conditions and Collections",
     "goal": "Use short-circuit evaluation to combine checks, guard a call or choose a fallback value.",
     "paragraphs": [
       "Use && when both checks must pass, || when either can pass, and ! to negate truthiness. Only nil and false are falsey; 0 and an empty string are truthy. Evaluation proceeds left to right: && skips its right side if the left side is falsey, while || skips its right side if the left side is truthy.",
@@ -340,12 +340,46 @@
     }
   },
   {
+    "slug": "optional-values",
+    "title": "Handle an absent value without replacing false",
+    "chapter": "Use Values, Conditions and Collections",
+    "goal": "Choose nil-only navigation or a falsey fallback according to the meaning of missing data.",
+    "paragraphs": [
+      "receiver&.method skips that method call only when its receiver is nil and produces nil for the skipped call. false is still an ordinary receiver. Use &. for an optional value, not as a general way to hide an unsupported method or another programming error.",
+      "name ||= fallback assigns the fallback when name is nil or false. Zero and an empty string are truthy and are kept. If false is a meaningful saved setting, use an explicit nil check instead. &. and ||= solve different problems even though both are useful around missing data.",
+      "String#strip removes leading and trailing whitespace. Each optional call protects only its own receiver. In name&.strip&.upcase, the second &. also allows the preceding call's nil result. An ordinary .upcase after a skipped call would still try to call upcase on nil."
+    ],
+    "code": "name = nil\np name&.upcase\nname = \"ruby\"\np name&.upcase\np false&.to_s",
+    "output": "nil\n\"RUBY\"\n\"false\"",
+    "experiments": [
+      {
+        "id": "default-assignment",
+        "title": "See which existing settings a fallback replaces",
+        "task": "Predict enabled. Change its initial value to nil, 0 or an empty string, then replace ||= with enabled = true if enabled == nil to preserve an explicit false.",
+        "code": "enabled = false\nenabled ||= true\np enabled",
+        "output": "true",
+        "answer": "||= replaces false as well as nil, but keeps 0 and an empty string. An explicit nil-only check leaves false unchanged."
+      },
+      {
+        "id": "chain",
+        "title": "Keep every optional receiver guarded",
+        "task": "Predict both results. Remove the second & from name&.strip&.upcase while name is nil and observe which remaining call is no longer guarded.",
+        "code": "name = nil\np name&.strip&.upcase\nname = \" ruby \"\np name&.strip&.upcase",
+        "output": "nil\n\"RUBY\"",
+        "answer": "Both guarded calls propagate the absent value without calling methods on nil. Without the second &, strip is skipped but ordinary upcase still receives nil and raises an error. A present string is trimmed and uppercased."
+      }
+    ],
+    "pitfall": "&. skips nil, not false. ||= replaces both nil and false. Neither operator should be described as a universal missing-value rule.",
+    "refs": ["Calling Methods", "Assignment", "String"],
+    "remaining": ""
+  },
+  {
     "slug": "loops",
     "title": "Repeat with a condition",
-    "chapter": "Choose and Repeat Actions",
+    "chapter": "Use Values, Conditions and Collections",
     "goal": "Repeat work with while and until, and control repetition with break and next.",
     "paragraphs": [
-      "A while loop checks its condition before each repetition and runs its body while the condition is true. Update the value used by the condition so the loop can finish. An until loop instead repeats while its condition is false.",
+      "A while loop checks its condition before each repetition and runs its body while the condition is true. Update the value used by the condition so the loop can finish. For a local counter, step += 1 is shorthand for step = step + 1. An until loop instead repeats while its condition is false.",
       "break leaves the loop immediately. next skips the rest of the current repetition and starts the next condition check. Keep any necessary counter update before next so that skipping work does not prevent the loop from ending. The form break if condition performs break only when that condition is true; next if condition works the same way."
     ],
     "code": "step = 1\nwhile step <= 3\n  puts \"Packing box #{step}\"\n  step = step + 1\nend",
@@ -381,9 +415,43 @@
     "remaining": ""
   },
   {
+    "slug": "regular-expressions",
+    "title": "Recognize and extract text patterns",
+    "chapter": "Use Values, Conditions and Collections",
+    "goal": "Use a regular expression to validate a small text format or extract part of a match.",
+    "paragraphs": [
+      "A regular expression describes a text pattern. /[0-9]+/ matches one or more digits: brackets select a character from a set, and + requires at least one occurrence. [A-Z]{2} requires exactly two uppercase letters. match? answers whether a match exists without returning the captured text.",
+      "For a whole-string check, \\A and \\z anchor the beginning and end of the string. Without them, a matching fragment inside a longer string is enough. Use parentheses to capture a part, then call match to obtain MatchData or nil. Captures are indexed from 1; index 0 is the complete match.",
+      "Check for a match before reading a capture. Keep patterns focused on the input format you actually need; regular expressions do not replace parsing a structured format such as JSON."
+    ],
+    "code": "pattern = /\\A[A-Z]{2}-[0-9]+\\z/\np pattern.match?(\"AB-27\")\np pattern.match?(\"prefix AB-27\")",
+    "output": "true\nfalse",
+    "experiments": [
+      {
+        "id": "anchors",
+        "title": "Choose a fragment or a whole-string match",
+        "task": "Predict both checks. Add \\A and \\z around [0-9]+ and compare. Then try a string containing only digits.",
+        "code": "pattern = /[0-9]+/\np pattern.match?(\"box 27\")\np pattern.match?(\"no number\")",
+        "output": "true\nfalse",
+        "answer": "The unanchored pattern finds digits anywhere in the first string. Whole-string anchors reject surrounding text but still accept a string made entirely of one or more digits."
+      },
+      {
+        "id": "capture",
+        "title": "Extract a captured part only after matching",
+        "task": "Predict the captured text. Change the input to \"invalid\", then change the pattern to accept exactly three digits instead of one or more.",
+        "code": "input = \"AB-27\"\nmatch = /\\A[A-Z]{2}-([0-9]+)\\z/.match(input)\nif match\n  puts match[1]\nelse\n  puts \"Invalid code\"\nend",
+        "output": "27",
+        "answer": "The parentheses capture the digits after the hyphen. An unmatched input returns nil and selects else. Replacing [0-9]+ with [0-9]{3} requires exactly three digits, so AB-27 no longer matches."
+      }
+    ],
+    "pitfall": "An unanchored match can accept only a fragment of an otherwise invalid string. match can return nil, so do not index its result before checking it.",
+    "refs": ["Regexp", "Literals"],
+    "remaining": ""
+  },
+  {
     "slug": "collections",
     "title": "Store an ordered list",
-    "chapter": "Group and Find Data",
+    "chapter": "Use Values, Conditions and Collections",
     "goal": "Create an array, read entries by position and update a list.",
     "paragraphs": [
       "An Array stores an ordered list of values. Write its entries between square brackets, separated by commas. An index is a position: index 0 selects the first entry, index 1 the second, and so on.",
@@ -425,7 +493,7 @@
   {
     "slug": "hashes",
     "title": "Look up values by key",
-    "chapter": "Group and Find Data",
+    "chapter": "Use Values, Conditions and Collections",
     "goal": "Store named values in a hash and look them up with the matching key.",
     "paragraphs": [
       "A Hash associates keys with values. A key identifies an entry without relying on its position. Write a hash between braces; in {name: \"Ari\"}, name: creates the Symbol key :name.",
@@ -467,7 +535,7 @@
   {
     "slug": "ranges",
     "title": "Check a numeric interval",
-    "chapter": "Group and Find Data",
+    "chapter": "Use Values, Conditions and Collections",
     "goal": "Describe numeric boundaries with ranges and test whether a value lies inside them.",
     "paragraphs": [
       "A Range describes values between two endpoints. In a bounded numeric range, .. includes the end and ... excludes it. Both forms include the beginning. Parentheses make a range clear when you call a method directly on it.",
@@ -498,9 +566,126 @@
     "remaining": ""
   },
   {
+    "slug": "shared-objects",
+    "title": "Distinguish changing a name from changing an object",
+    "chapter": "Understand Shared References and Changes",
+    "goal": "Predict which other references can observe a reassignment, a mutation or a shallow copy.",
+    "paragraphs": [
+      "Assigning an Array or String to another variable does not copy the object. Both names initially refer to the same object. == compares their values, while equal? tests whether they are the very same object. Calling push on an array changes that object, so either name can observe the added entry. The << operator is another way to append an entry.",
+      "Reassigning a variable changes which object that name refers to, not the object its old value referred to. A nonmutating operation such as String#upcase returns a new string, while String#replace changes the existing string. Check an operation's documented behavior rather than assuming that every method changes its receiver.",
+      "dup makes a shallow copy. For an Array, the outer array is new, but its entries still refer to the same objects. Replacing a slot in the copy changes only that outer array; mutating an object stored in a shared slot can still affect what the original array shows."
+    ],
+    "code": "items = [\"map\"]\nother = items\nother.push(\"packed\")\np items\nother = [\"replacement\"]\np items\np other",
+    "output": "[\"map\", \"packed\"]\n[\"map\", \"packed\"]\n[\"replacement\"]",
+    "experiments": [
+      {
+        "id": "strings",
+        "title": "Compare a returned string with a changed string",
+        "task": "Predict all three strings. Replace other.replace(\"ready\") with other = \"ready\" and check whether name changes too.",
+        "code": "name = \"parcel\"\nother = name\nupper = name.upcase\np upper\np name\nother.replace(\"ready\")\np name",
+        "output": "\"PARCEL\"\n\"parcel\"\n\"ready\"",
+        "answer": "upcase creates a separate uppercase string and leaves name unchanged. replace mutates the string shared by name and other. Reassigning other instead makes it refer to another string without changing name's object."
+      },
+      {
+        "id": "outer-copy",
+        "title": "Copy the outer array",
+        "task": "Predict both arrays. Change copy = items.dup to copy = items, then append another entry. What did dup separate?",
+        "code": "items = [\"map\"]\ncopy = items.dup\np(items == copy)\np items.equal?(copy)\ncopy.push(\"ticket\")\np items\np copy",
+        "output": "true\nfalse\n[\"map\"]\n[\"map\", \"ticket\"]",
+        "answer": "dup creates another outer array with equal initial contents but different identity, so appending a slot to copy does not append to items. Without dup, both names refer to one array and both show the appended entries."
+      },
+      {
+        "id": "nested-copy",
+        "title": "Notice what a shallow copy still shares",
+        "task": "Predict both nested arrays. Add copy[0] = copy[0].dup before push and compare. Which object needs its own copy to isolate that change?",
+        "code": "items = [[\"map\"], [\"pen\"]]\ncopy = items.dup\ncopy[0].push(\"packed\")\ncopy[1] = [\"other\"]\np items\np copy",
+        "output": "[[\"map\", \"packed\"], [\"pen\"]]\n[[\"map\", \"packed\"], [\"other\"]]",
+        "answer": "The first nested array is still shared, so push is visible through items too. Replacing copy's second slot does not replace items' second slot. Copying the first nested array before push isolates that additional level; dup is not a recursive copy."
+      }
+    ],
+    "pitfall": "A new variable is not a copy, and a shallow copy is not a copy of every nested object. Distinguish changing a reference, replacing a container slot and mutating the object stored there.",
+    "refs": [
+      "Assignment",
+      "Object#dup",
+      "Object",
+      "Array#push",
+      "String#upcase",
+      "String#replace"
+    ],
+    "remaining": ""
+  },
+  {
+    "slug": "frozen-objects",
+    "title": "Prevent mutation without freezing a variable",
+    "chapter": "Understand Shared References and Changes",
+    "goal": "Distinguish a frozen object's contents from a reassignable reference and still-mutable nested objects.",
+    "paragraphs": [
+      "freeze prevents changes to that object; frozen? lets you inspect this state. It does not freeze the variable referring to the object. Assigning another array to that variable is still allowed, while mutating the frozen array would raise FrozenError.",
+      "Freezing is shallow, like the outer separation provided by a shallow copy. Freezing an array prevents replacement or addition of its slots, but does not automatically freeze the strings or arrays stored in them. Freeze the relevant inner object too when its own contents must not change.",
+      "For the ordinary Array and String objects here, dup creates an unfrozen shallow copy even when the original is frozen. Choose copying when you need separate changeable state, and freezing when the original object should reject mutation. Neither operation recursively protects an arbitrary object graph."
+    ],
+    "code": "items = [\"map\"].freeze\noriginal = items\np original.frozen?\nitems = [\"ticket\"]\np original\np items",
+    "output": "true\n[\"map\"]\n[\"ticket\"]",
+    "experiments": [
+      {
+        "id": "nested-state",
+        "title": "Find the still-mutable inner object",
+        "task": "Predict the array and both frozen? checks. Freeze items[0] before replace, then run again to observe which object's mutation is rejected.",
+        "code": "items = [\"map\"].freeze\nitems[0].replace(\"ticket\")\np items\np items.frozen?\np items[0].frozen?",
+        "output": "[\"ticket\"]\ntrue\nfalse",
+        "answer": "Only the outer array is frozen, so replacing the inner string's contents is allowed. Freezing that string too makes its replace operation raise FrozenError."
+      },
+      {
+        "id": "copy",
+        "title": "Make a changeable outer copy",
+        "task": "Predict both arrays and the copy's frozen? state. Remove dup and try push again. Does assigning another name bypass freezing?",
+        "code": "items = [\"map\"].freeze\ncopy = items.dup\ncopy.push(\"ticket\")\np items\np copy\np copy.frozen?",
+        "output": "[\"map\"]\n[\"map\", \"ticket\"]\nfalse",
+        "answer": "dup makes an unfrozen outer Array, so push changes only that copy. Without dup, copy is just another reference to the frozen original and push raises FrozenError."
+      }
+    ],
+    "pitfall": "freeze does not stop variable reassignment and does not recursively freeze entries. A frozen container is not automatically deeply immutable.",
+    "refs": ["Object#freeze", "Object#dup", "Assignment", "Array"],
+    "remaining": ""
+  },
+  {
+    "slug": "multiple-assignment",
+    "title": "Unpack related values into separate names",
+    "chapter": "Understand Shared References and Changes",
+    "goal": "Use multiple assignment and a rest target while keeping object sharing distinct from unpacking.",
+    "paragraphs": [
+      "first, second = values assigns related entries to separate targets. A target with no corresponding entry receives nil; unused extra entries are ignored unless you capture them. This describes assignment of references, not copies of the objects in those entries.",
+      "Use *rest to gather remaining entries into an Array, including an empty array when none remain. Parallel assignment also supports swapping names: left, right = right, left uses the right-side values before assigning the left-side targets.",
+      "Unpacking is useful when a row has a small, known positional shape. If its fields need descriptive keys or vary independently, a Hash can communicate the structure more clearly. Blocks can also unpack an array entry into multiple parameters, used later with collection operations."
+    ],
+    "code": "first, second = [\"map\", \"pen\"]\np first\np second\nhead, *rest = [1, 2, 3]\np head\np rest",
+    "output": "\"map\"\n\"pen\"\n1\n[2, 3]",
+    "experiments": [
+      {
+        "id": "missing-and-extra",
+        "title": "Handle missing and remaining entries",
+        "task": "Predict all targets. Add another entry to the first array, then replace the second array with an empty one. Which targets become nil and which become an empty Array?",
+        "code": "first, second = [\"map\"]\nhead, *rest = [1]\np first\np second\np head\np rest",
+        "output": "\"map\"\nnil\n1\n[]",
+        "answer": "The missing second target receives nil. A rest target receives an Array, empty when nothing remains. An empty second input makes head nil while rest stays an empty Array."
+      },
+      {
+        "id": "swap",
+        "title": "Swap names without copying their objects",
+        "task": "Predict the names and original array. Replace right.push(\"packed\") with right = [\"packed\"] and compare the effect on original.",
+        "code": "original = [\"map\"]\nleft = original\nright = [\"ticket\"]\nleft, right = right, left\nright.push(\"packed\")\np left\np right\np original",
+        "output": "[\"ticket\"]\n[\"map\", \"packed\"]\n[\"map\", \"packed\"]",
+        "answer": "Swapping names moves references, so right now refers to original's array. Mutating through right is visible through original; reassigning right instead is not."
+      }
+    ],
+    "pitfall": "Unpacking and swapping references do not duplicate nested objects. A missing ordinary target receives nil, while a rest target receives an Array.",
+    "refs": ["Assignment"],
+    "remaining": ""
+  },
+  {
     "slug": "methods",
     "title": "Name reusable work",
-    "chapter": "Reuse and Customize Operations",
+    "chapter": "Reuse Operations with Methods and Blocks",
     "goal": "Define a method with arguments and use its returned value.",
     "paragraphs": [
       "Define a method with def, a name, optional parameters in parentheses, a body and end. Calling the method runs the body. Arguments supplied at the call fill the corresponding parameters.",
@@ -540,9 +725,117 @@
     "remaining": ""
   },
   {
+    "slug": "keyword-arguments",
+    "title": "Name method options with keyword arguments",
+    "chapter": "Reuse Operations with Methods and Blocks",
+    "goal": "Make call-site choices explicit with required or defaulted keywords instead of ambiguous positional options.",
+    "paragraphs": [
+      "Keyword arguments name their roles at the call site. In def label(name, prefix: \"Item\"), name is positional and prefix is a keyword with a default. A definition such as prefix: without a default makes that keyword required. Keyword order at the call site does not need to match definition order.",
+      "A positional Hash and keyword arguments are distinct interfaces in the Ruby versions taught here. A method taking options can read options[:prefix], while a method declaring prefix: receives the named keyword directly. Use an explicit Hash argument for the former rather than assuming one form universally substitutes for the other.",
+      "Choose keywords for options whose names clarify a call, and positional arguments for roles that are clear from the operation. Required keywords must be supplied, and an unknown keyword raises ArgumentError unless the method explicitly accepts additional keywords."
+    ],
+    "code": "def label(name, prefix: \"Item\", urgent: false)\n  text = \"#{prefix}: #{name}\"\n  urgent ? \"Urgent #{text}\" : text\nend\nputs label(\"map\")\nputs label(\"ticket\", urgent: true, prefix: \"Ship\")",
+    "output": "Item: map\nUrgent Ship: ticket",
+    "experiments": [
+      {
+        "id": "required",
+        "title": "Choose which option must be explicit",
+        "task": "Predict the label. Change prefix: to prefix: \"Item\" in the definition, then remove the call's prefix keyword. Compare a required keyword with a default.",
+        "code": "def label(name, prefix:)\n  \"#{prefix}: #{name}\"\nend\nputs label(\"map\", prefix: \"Ship\")",
+        "output": "Ship: map",
+        "answer": "The initial required keyword receives Ship. Adding a default permits omission and supplies Item; omitting a required keyword without a default raises ArgumentError."
+      },
+      {
+        "id": "hash-versus-keywords",
+        "title": "Distinguish an options object from a named argument",
+        "task": "Predict both labels. Change options[:prefix], keeping the two method definitions. Which call receives a Hash and which receives a keyword value?",
+        "code": "def from_options(options)\n  options[:prefix]\nend\ndef from_keyword(prefix:)\n  prefix\nend\noptions = { prefix: \"Ship\" }\nputs from_options(options)\nputs from_keyword(prefix: options[:prefix])",
+        "output": "Ship\nShip",
+        "answer": "from_options receives the Hash as an ordinary positional argument. from_keyword receives the value under the declared prefix keyword. Similar data does not make their parameter lists the same interface."
+      }
+    ],
+    "pitfall": "A positional Hash parameter and declared keyword parameters are different contracts. Do not rely on an implicit conversion when reading or forwarding calls.",
+    "refs": ["Methods", "Calling Methods"],
+    "remaining": ""
+  },
+  {
+    "slug": "argument-packing",
+    "title": "Collect and forward variable arguments",
+    "chapter": "Reuse Operations with Methods and Blocks",
+    "goal": "Use * and ** to collect or expand positional and keyword arguments without mixing their roles.",
+    "paragraphs": [
+      "In a definition, *items collects extra positional arguments into an Array, while **options collects keywords into a Hash. These are separate channels. They let an operation accept a varying number of inputs while still keeping named options distinct.",
+      "At a call site, *values expands an Array into positional arguments and **options expands a Hash into keyword arguments. A wrapper can forward both with target(*items, **options). A directly passed Hash without ** remains a positional argument when the call syntax makes it one.",
+      "Use these forms when the operation genuinely needs variable inputs or forwarding. Explicit parameters communicate a fixed contract more clearly, and expansion does not remove the receiving method's argument checks."
+    ],
+    "code": "def describe(*items, **options)\n  p items\n  p options[:label]\nend\ndescribe(\"map\", \"pen\", label: \"Box\")",
+    "output": "[\"map\", \"pen\"]\n\"Box\"",
+    "experiments": [
+      {
+        "id": "expand",
+        "title": "Expand data into the matching argument channels",
+        "task": "Predict the total. Change both values and the fee through their containers without changing the call. Then add another positional value and observe the fixed method's argument check.",
+        "code": "def total(first, second, fee: 0)\n  first + second + fee\nend\nvalues = [3, 5]\noptions = { fee: 2 }\np total(*values, **options)",
+        "output": "10",
+        "answer": "*values supplies two positional numbers and **options supplies fee. A third positional value does not fit this method's fixed parameter list and raises ArgumentError."
+      },
+      {
+        "id": "separate-channels",
+        "title": "Compare a positional Hash with actual keywords",
+        "task": "Predict the item counts and option values. Replace inspect_inputs({ label: \"Box\" }) with inspect_inputs(**{ label: \"Box\" }) and compare the calls.",
+        "code": "def inspect_inputs(*items, **options)\n  puts \"Positional: #{items.length}\"\n  p options[:label]\nend\ninspect_inputs({ label: \"Box\" })\ninspect_inputs(label: \"Box\")",
+        "output": "Positional: 1\nnil\nPositional: 0\n\"Box\"",
+        "answer": "The explicit Hash is one positional item, so options initially has no label. Keyword syntax or ** supplies that entry through the keyword channel instead."
+      }
+    ],
+    "pitfall": "* and ** collect arguments in definitions and expand them in calls. A Hash passed positionally is not automatically the same thing as keyword arguments.",
+    "refs": ["Methods", "Calling Methods"],
+    "remaining": ""
+  },
+  {
+    "slug": "argument-sharing",
+    "title": "Choose whether a method changes its input",
+    "chapter": "Reuse Operations with Methods and Blocks",
+    "goal": "Design a method that deliberately mutates a shared input or returns a replacement instead.",
+    "paragraphs": [
+      "A method parameter is a separate local variable, but its initial value refers to the same object as the argument expression. Mutating that object can be visible to the caller. Merely assigning another object to the parameter does not reassign the caller's variable.",
+      "Use this distinction when choosing an interface. A mutating method changes a supplied object; a nonmutating alternative can copy the input or return a newly built value. If a method returns a replacement, the caller decides whether to keep it by assigning the returned value.",
+      "Separate local-variable scopes are not separate copies of the objects those variables reference. The same principle applies even when two local variables happen to have the same name in different methods or calling code."
+    ],
+    "code": "def add_item(items)\n  items.push(\"packed\")\nend\ndef replace_items(items)\n  items = [\"other\"]\nend\nitems = [\"map\"]\nadd_item(items)\np items\nreplace_items(items)\np items",
+    "output": "[\"map\", \"packed\"]\n[\"map\", \"packed\"]",
+    "experiments": [
+      {
+        "id": "method-boundary",
+        "title": "Reassign a parameter without reassigning the caller",
+        "task": "Predict both values. Change the argument to quote(20), then change the caller's fee. Which assignment changes which local variable?",
+        "code": "fee = 3\ndef quote(fee)\n  fee = fee + 2\n  fee\nend\np quote(fee)\np fee",
+        "output": "5\n3",
+        "answer": "The parameter is a separate local variable. Reassigning it does not reassign the caller's fee. quote(20) returns 22; passing the caller's fee again uses that variable's current value."
+      },
+      {
+        "id": "keep-replacement",
+        "title": "Let the caller adopt a replacement",
+        "task": "Predict both arrays. Remove items = from the call to with_item and check whether ignoring the return value changes the caller's array.",
+        "code": "def with_item(items)\n  copy = items.dup\n  copy.push(\"packed\")\n  copy\nend\nitems = [\"map\"]\nreplacement = with_item(items)\np items\np replacement\nitems = with_item(items)\np items",
+        "output": "[\"map\"]\n[\"map\", \"packed\"]\n[\"map\", \"packed\"]",
+        "answer": "The method appends to a copied outer array and returns it. Initially the caller keeps its original items and stores the result under replacement. Assigning the returned array to items deliberately replaces that variable's reference; ignoring the result does not."
+      }
+    ],
+    "pitfall": "A method's local scope does not protect a mutable argument from changes. Document and test whether your operation mutates its input or returns another value.",
+    "refs": [
+      "Assignment",
+      "Calling Methods",
+      "Methods",
+      "Object#dup",
+      "Array#push"
+    ],
+    "remaining": ""
+  },
+  {
     "slug": "guard-clauses",
     "title": "Keep the normal path clear with guard clauses",
-    "chapter": "Reuse and Customize Operations",
+    "chapter": "Reuse Operations with Methods and Blocks",
     "goal": "Handle exceptional inputs early instead of nesting the normal operation inside several conditions.",
     "paragraphs": [
       "A guard clause checks whether a method should stop before doing its main work. return value immediately ends that method call with the given value. Put invalid-input or unavailable-operation checks first so the normal path can follow without another layer of indentation.",
@@ -584,7 +877,7 @@
   {
     "slug": "blocks",
     "title": "Pass an action with a block",
-    "chapter": "Reuse and Customize Operations",
+    "chapter": "Reuse Operations with Methods and Blocks",
     "goal": "Attach a block to a method call and follow how yield runs it.",
     "paragraphs": [
       "A block is code attached to a method call, written with do ... end or braces. The method decides when to run that code. In a method definition, yield runs the attached block and then continues with the next expression.",
@@ -626,12 +919,12 @@
   {
     "slug": "local-scope",
     "title": "Follow local variables across scopes",
-    "chapter": "Limit the Reach of Changes",
-    "goal": "Predict which local variables a block or method can read and change.",
+    "chapter": "Reuse Operations with Methods and Blocks",
+    "goal": "Distinguish control-flow regions from block-local names and protect an outer variable from accidental reassignment.",
     "paragraphs": [
-      "A block can read and update local variables already defined in its surrounding scope. A variable first assigned inside the block belongs to that block and is not available outside it. The defined?(name) expression reports whether a name is defined without trying to read an undefined name; p makes its string or nil result visible.",
-      "A block parameter such as |name| is local to the block. If an outer variable has the same name, the parameter shadows it rather than changing it. Use a different name when you want the distinction to be obvious.",
-      "A method defined with def has its own local-variable scope: it does not capture the caller's local variables. Pass the required values as arguments. A class or module body also starts a separate local-variable scope, and its locals do not become locals in its methods. This differs from a block, which can use surrounding locals. Local-variable scope and the receiving object, self, are separate ideas."
+      "A block can read and update names Ruby has already recognized as locals in its surrounding scope. A new local introduced only inside that block stays there. defined?(name) reports the kind of name Ruby recognizes, or nil if it is undefined; it is not a test that a useful value has been assigned. Array#each invokes its block once per entry.",
+      "An if or while body does not create a new local-variable scope. Neither does for: its iteration variable and locals belong to the surrounding scope. This differs from the block passed to each, even though all these forms can end with end. Use for here as a comparison, not as a requirement to replace each.",
+      "A parameter such as |name| shadows an outer name. In |item; name|, item receives the yielded argument, while name after the semicolon is a separate block-local variable, initially nil on each invocation. This lets a block use a temporary name without reassigning an outer local of the same name. def has its own local scope instead of capturing the caller's locals; pass needed values as arguments. Scope separation does not copy shared objects."
     ],
     "code": "total = 0\n[3, 5].each do |amount|\n  total = total + amount\n  receipt = \"Added #{amount}\"\n  puts receipt\nend\np total\np defined?(receipt)",
     "output": "Added 3\nAdded 5\n8\nnil",
@@ -645,20 +938,20 @@
         "answer": "The parameter name initially shadows the outer name, so reassigning it leaves the outer variable unchanged. With parameter item and assignment name = item.upcase, the block updates the existing outer name, so the final line prints PARCEL."
       },
       {
-        "id": "method-boundary",
-        "title": "Pass data across a method boundary",
-        "task": "Predict both printed values. Change the method argument to 20, then change the outer fee. Which value does the method calculate with?",
-        "code": "fee = 3\ndef quote(fee)\n  fee = fee + 2\n  fee\nend\np quote(fee)\np fee",
-        "output": "5\n3",
-        "answer": "The method parameter is a separate local variable. Calling quote(20) returns 22 without changing the outer fee. Passing the outer fee again uses its current value; reassigning the parameter still does not reassign the caller's variable."
+        "id": "control-boundaries",
+        "title": "Compare control flow with an each block",
+        "task": "Predict which names are available afterward. Replace for item in [1, 2] with [1, 2].each do |item|, leaving last = item in the body, and compare the last two checks.",
+        "code": "if true\n  label = \"ready\"\nend\nwhile label == \"ready\"\n  label = \"checked\"\n  marker = \"loop\"\nend\nfor item in [1, 2]\n  last = item\nend\np label\np marker\np defined?(item)\np defined?(last)",
+        "output": "\"checked\"\n\"loop\"\n\"local-variable\"\n\"local-variable\"",
+        "answer": "if, while and for do not create new local scopes, so these assignments and the for iteration variable are available afterward. Replacing for with an each block makes item a block parameter and last a new block local, so both final defined? checks become nil."
       },
       {
-        "id": "class-boundary",
-        "title": "Separate a class body's locals from its methods",
-        "task": "Predict which scopes define caption. Change the class body's caption and compare the outer value. Then pass caption as an argument to show instead of trying to capture it.",
-        "code": "caption = \"outer\"\nclass Parcel\n  p defined?(caption)\n  caption = \"class body\"\n  puts caption\n  def show\n    p defined?(caption)\n  end\nend\nputs caption\nParcel.new.show",
-        "output": "nil\nclass body\nouter\nnil",
-        "answer": "The class body has a separate local scope, and show has another. Neither captures the outer caption, and show does not capture the class body's caption. Defining show(caption) and calling Parcel.new.show(caption) explicitly passes the outer value across those boundaries."
+        "id": "block-locals",
+        "title": "Declare a temporary name without another argument",
+        "task": "Predict the value of name before and after the assignment, and outside the block. Change |item; name| to |item| and compare. Why is name after the semicolon not another block parameter?",
+        "code": "name = \"outside\"\n[\"parcel\", \"ticket\"].each do |item; name|\n  p name\n  name = item.upcase\n  puts name\nend\nputs name",
+        "output": "nil\nPARCEL\nnil\nTICKET\noutside",
+        "answer": "item receives each yielded string. The semicolon declares name as a distinct temporary, initialized to nil for each invocation, so the outer name remains unchanged. With |item| instead, assignments to name update the existing outer variable, and the final line prints TICKET."
       }
     ],
     "pitfall": "A block can update an existing outer local; def does not capture it. Also distinguish reassigning a variable from mutating a shared object, which can be visible through other references.",
@@ -666,9 +959,77 @@
       "Assignment",
       "Calling Methods",
       "Methods",
-      "Modules and Classes",
+      "Control Expressions",
       "Miscellaneous"
     ],
+    "remaining": ""
+  },
+  {
+    "slug": "local-name-recognition",
+    "title": "Recognize a local name before its assignment runs",
+    "chapter": "Reuse Operations with Methods and Blocks",
+    "goal": "Distinguish parser-recognized local names from assigned values and method calls.",
+    "paragraphs": [
+      "Ruby recognizes an assignment while parsing code, not only when executing it. Once it has recognized a local assignment in a scope, later uses of that name in that scope are treated as local-variable references. The assignment may be skipped at runtime, in which case that local can still be read as nil.",
+      "defined? reports how a name is recognized at the place where it appears. A result of \"local-variable\" does not mean the assignment ran or that the value is non-nil. Textual order matters: a later assignment does not retroactively turn every earlier bare name into a local-variable reference.",
+      "A bare name can also be a method call. Once an assignment makes that name local, write label() when you specifically want to call a zero-argument method named label. Distinct names for methods and local data usually make the intent clearer than relying on this distinction."
+    ],
+    "code": "amount = 10 if false\np defined?(amount)\np amount",
+    "output": "\"local-variable\"\nnil",
+    "experiments": [
+      {
+        "id": "textual-order",
+        "title": "Check the name before and after an assignment is parsed",
+        "task": "Predict both defined? results and amount. Move the first check below the assignment, then change false to true. Which change affects recognition, and which affects the value?",
+        "code": "p defined?(amount)\namount = 10 if false\np defined?(amount)\np amount",
+        "output": "nil\n\"local-variable\"\nnil",
+        "answer": "The first check precedes the parser's recognition of the assignment and reports nil in this fresh snippet. Both checks after the assignment recognize a local name. Making the condition true changes its value to 10, not the fact that the later name is local."
+      },
+      {
+        "id": "method-or-local",
+        "title": "Choose a local value or an existing method",
+        "task": "Predict all three values. Move label = \"from local\" above the first p label and compare. Does label() still call the method?",
+        "code": "def label\n  \"from method\"\nend\np label\nlabel = \"from local\"\np label\np label()",
+        "output": "\"from method\"\n\"from local\"\n\"from method\"",
+        "answer": "Before the assignment is recognized, bare label calls the method. Afterward it reads the local variable. Parentheses explicitly select the method call, including after the local assignment moves earlier."
+      }
+    ],
+    "pitfall": "Do not use defined? as an 'assignment executed' check, or assume an assignment later in the text changes how an earlier bare name was parsed.",
+    "refs": ["Assignment", "Miscellaneous", "Calling Methods"],
+    "remaining": ""
+  },
+  {
+    "slug": "definition-scopes",
+    "title": "Keep definition-body locals separate",
+    "chapter": "Limit Definition and Extension Scope",
+    "goal": "Predict local-variable visibility across class, module, singleton-class and method definitions.",
+    "paragraphs": [
+      "class, module and class << object bodies start local-variable scopes separate from their surrounding code. A method defined with def has another local scope; it does not capture the local settings in the body where its definition appears. This matters when organizing definitions around configuration data.",
+      "A constant in a namespace, an instance variable belonging to an object and a local variable in a definition body are different storage and lookup mechanisms. Choosing a namespace does not turn its local variables into method parameters or object state. Pass a value to a method or initializer when that dependency should be explicit.",
+      "A singleton-class body changes the target of method definitions as well as opening a local scope. Its methods still follow def's local-variable rule. Do not infer local capture merely because the method is installed on an object that was available in the outer code."
+    ],
+    "code": "caption = \"outer\"\nclass Parcel\n  p defined?(caption)\n  caption = \"class body\"\n  puts caption\n  def show\n    p defined?(caption)\n  end\nend\nputs caption\nParcel.new.show",
+    "output": "nil\nclass body\nouter\nnil",
+    "experiments": [
+      {
+        "id": "module-boundary",
+        "title": "Open a namespace without capturing an outer local",
+        "task": "Predict all four lines. Change the module body's caption, then add a caption parameter to show and pass the outer caption explicitly.",
+        "code": "caption = \"outer\"\nmodule Shipping\n  p defined?(caption)\n  caption = \"module body\"\n  puts caption\n  def self.show\n    p defined?(caption)\n  end\nend\nShipping.show\nputs caption",
+        "output": "nil\nmodule body\nnil\nouter",
+        "answer": "The module body and show each have their own local scope. Reassigning the module's caption does not affect the outer one. A show(caption) parameter and Shipping.show(caption) call explicitly pass the outer value to the method."
+      },
+      {
+        "id": "singleton-boundary",
+        "title": "Separate an object's method target from lexical capture",
+        "task": "Predict the checks and final caption. Give show a caption parameter and pass the outer value. Does changing which object owns the method remove the need to pass local data?",
+        "code": "caption = \"outer\"\nobject = Object.new\nclass << object\n  p defined?(caption)\n  caption = \"singleton body\"\n  def show\n    p defined?(caption)\n  end\nend\nobject.show\nputs caption",
+        "output": "nil\nnil\nouter",
+        "answer": "The singleton-class body has its own locals, and def show introduces another local scope. The singleton method belongs to object, but neither definition captures the outer caption. Passing a parameter supplies that dependency regardless of method ownership."
+      }
+    ],
+    "pitfall": "A class or module body's local is not automatically a constant, class-side state or a local in its methods. Keep name visibility and the target of method definitions separate.",
+    "refs": ["Assignment", "Modules and Classes", "Methods", "Miscellaneous"],
     "remaining": ""
   },
   {
@@ -708,7 +1069,7 @@
   {
     "slug": "enumerable",
     "title": "Visit, transform and filter",
-    "chapter": "Reuse and Customize Operations",
+    "chapter": "Transform, Search and Summarize Data",
     "goal": "Use each, map and select with blocks to process an array.",
     "paragraphs": [
       "An array can pass its entries to a block in order. each is useful when you want an action for every entry, such as printing a label. The block parameter names the current entry.",
@@ -829,7 +1190,7 @@
   {
     "slug": "block-control",
     "title": "Choose which operation a block exits",
-    "chapter": "Reuse and Customize Operations",
+    "chapter": "Transform, Search and Summarize Data",
     "goal": "Distinguish ending one block invocation, ending an iteration method call and returning from the enclosing method.",
     "paragraphs": [
       "Inside the ordinary each and map blocks here, next ends only the current block invocation. With next value, that value becomes the block result for this entry. map collects it just as it collects an ordinary final expression, so next 0 substitutes a result rather than removing an entry.",
@@ -871,7 +1232,7 @@
   {
     "slug": "loop-results",
     "title": "Return a result from repeated work",
-    "chapter": "Reuse and Customize Operations",
+    "chapter": "Transform, Search and Summarize Data",
     "goal": "Use break with a value to make a repetition produce a result for later code.",
     "paragraphs": [
       "Kernel#loop repeatedly invokes its block. In these bounded examples, an explicit break ends the call. Supplying a value, such as break attempt, makes that value the loop call's result, so code afterward can use it without a separate result variable updated inside the loop.",
@@ -903,9 +1264,51 @@
     "remaining": ""
   },
   {
+    "slug": "search-and-summarize",
+    "title": "Find one entry or summarize many",
+    "chapter": "Transform, Search and Summarize Data",
+    "goal": "Choose find, sum or reduce according to the result a collection operation should produce.",
+    "paragraphs": [
+      "Use find when you need the first entry whose block result is truthy, rather than a new array of every matching entry. It stops at that match and normally returns nil if nothing matches. For the numeric entries here, a nil check can distinguish an absent match from a found number.",
+      "sum adds numeric entries, starting from zero by default. With a block, it adds the block's result for each entry instead. When a row is an Array pair, block parameters such as |price, quantity| unpack its two entries, connecting multiple assignment with per-entry work. An empty array has a sum of zero with this default initial value.",
+      "reduce carries an accumulator through the entries. In reduce(0) { |total, amount| total + amount }, 0 is the initial accumulator and each block result becomes the accumulator for the next entry. Use a focused operation such as sum when it already expresses the task; use reduce when you need to describe how a running result changes."
+    ],
+    "code": "prices = [8, 15, 5]\np prices.find { |price| price >= 10 }\np prices.sum",
+    "output": "15\n28",
+    "experiments": [
+      {
+        "id": "absent-match",
+        "title": "Distinguish one match from no match",
+        "task": "Predict found. Change the threshold to 10, then use select instead of find and compare the shape and number of results.",
+        "code": "prices = [8, 15, 5, 20]\nfound = prices.find { |price| price > 30 }\np found",
+        "output": "nil",
+        "answer": "No entry exceeds 30, so find returns nil. A threshold of 10 returns the first matching entry, 15; select with the same check returns an array containing both 15 and 20."
+      },
+      {
+        "id": "line-totals",
+        "title": "Sum calculated values without keeping an intermediate array",
+        "task": "Predict the total. Add [4, 3] for three items costing 4 each, then use an empty lines array. Which values reach the two block parameters, and what initial value does sum use?",
+        "code": "lines = [[8, 2], [5, 3]]\ntotal = lines.sum { |price, quantity| price * quantity }\np total",
+        "output": "31",
+        "answer": "sum adds each line's price times quantity. The added line contributes 12; an empty array returns the default initial value, zero. No intermediate array of line totals is needed."
+      },
+      {
+        "id": "accumulator",
+        "title": "Follow the accumulator through a reduction",
+        "task": "Predict the intermediate pairs and final total. Change the initial accumulator from 0 to 10. Which block result becomes the next total?",
+        "code": "amounts = [3, 5]\nresult = amounts.reduce(0) do |total, amount|\n  puts \"#{total} + #{amount}\"\n  total + amount\nend\np result",
+        "output": "0 + 3\n3 + 5\n8",
+        "answer": "The first block receives total 0 and returns 3. That becomes the next total, which combines with 5 to return 8. Starting from 10 changes the pairs to 10 + 3 and 13 + 5, with final result 18."
+      }
+    ],
+    "pitfall": "find returns an entry, select returns an array, and reduce carries the block's returned value forward. Printing as a reduce block's last line passes nil to the next invocation instead of a numeric total.",
+    "refs": ["Enumerable#find", "Enumerable#sum", "Enumerable#reduce"],
+    "remaining": ""
+  },
+  {
     "slug": "classes",
     "title": "Create objects with classes",
-    "chapter": "Model State and Responsibilities",
+    "chapter": "Build Objects with Clear Interfaces",
     "goal": "Initialize instance state and expose behavior through methods.",
     "paragraphs": [
       "A class defines behavior for its instances. Counter.new creates an instance and calls initialize to set its starting state. An instance variable such as @value belongs to one object; separate instances can hold different values.",
@@ -936,9 +1339,85 @@
     "remaining": ""
   },
   {
+    "slug": "public-interfaces",
+    "title": "Expose an operation without exposing its helpers",
+    "chapter": "Build Objects with Clear Interfaces",
+    "goal": "Define a public interface while keeping implementation helpers private.",
+    "paragraphs": [
+      "An object's public methods describe the operations callers are expected to use. Instance methods are public by default in an ordinary class body. private changes the default visibility for instance methods defined after it, letting a public operation delegate to internal helpers.",
+      "A private helper can be called without an explicit receiver inside the object's own methods. Callers should use the public operation instead of reaching into those details. public restores public visibility for subsequent definitions. protected permits the receiver-to-receiver collaboration shown below from another instance of the defining class, without offering the method to ordinary external callers. respond_to?(:name) normally checks the public interface; respond_to?(:name, true) also considers private and protected methods.",
+      "Visibility is an interface and maintenance tool, not a security sandbox. Ruby has reflective ways to invoke methods. Design the public operation around what callers need, rather than treating private as a way to conceal secrets."
+    ],
+    "code": "class ShippingQuote\n  def total(weight)\n    base_price + weight * 2\n  end\n  private\n  def base_price\n    5\n  end\nend\nquote = ShippingQuote.new\np quote.total(3)\np quote.respond_to?(:base_price)",
+    "output": "11\nfalse",
+    "experiments": [
+      {
+        "id": "visibility",
+        "title": "Change the public interface without changing the calculation",
+        "task": "Predict all three checks. Remove private and compare. Does the helper's visibility change the total method's calculation?",
+        "code": "class ShippingQuote\n  def total(weight)\n    base_price + weight * 2\n  end\n  private\n  def base_price\n    5\n  end\nend\nquote = ShippingQuote.new\np quote.respond_to?(:total)\np quote.respond_to?(:base_price)\np quote.respond_to?(:base_price, true)",
+        "output": "true\nfalse\ntrue",
+        "answer": "total is public and base_price is private. Including private methods in respond_to? makes the last check true. Removing private exposes the helper through the ordinary interface without changing the arithmetic in total."
+      },
+      {
+        "id": "implementation",
+        "title": "Change a helper behind a stable operation",
+        "task": "Predict both totals. Change base_price to 8 while keeping every call site unchanged. Which method remains the caller's interface?",
+        "code": "class ShippingQuote\n  def total(weight)\n    base_price + weight * 2\n  end\n  private\n  def base_price\n    5\n  end\nend\nquote = ShippingQuote.new\np quote.total(1)\np quote.total(4)",
+        "output": "7\n13",
+        "answer": "Both calls go through total. Changing the helper changes the base component of each total while the public operation and its arguments remain the same."
+      },
+      {
+        "id": "protected-collaboration",
+        "title": "Allow a comparison inside the class without exposing its helper",
+        "task": "Predict the comparison and capability check. Change the second zone, then replace protected with private. Which explicit receiver call is no longer permitted?",
+        "code": "class Parcel\n  def initialize(zone)\n    @zone = zone\n  end\n  def same_zone?(other)\n    zone == other.zone\n  end\n  protected\n  def zone\n    @zone\n  end\nend\nfirst = Parcel.new(\"north\")\nsecond = Parcel.new(\"north\")\np first.same_zone?(second)\np first.respond_to?(:zone)",
+        "output": "true\nfalse",
+        "answer": "same_zone? can call the protected zone on another Parcel from this class's instance context. Different zones make the comparison false. Private visibility rejects the explicit other.zone call; ordinary external callers do not gain access in either nonpublic case."
+      }
+    ],
+    "pitfall": "private affects methods defined afterward, not all earlier methods automatically. It communicates an intended interface; it is not a boundary against hostile code.",
+    "refs": ["Modules and Classes", "Module#private", "Object"],
+    "remaining": ""
+  },
+  {
+    "slug": "duck-typing",
+    "title": "Use objects by the operations they provide",
+    "chapter": "Build Objects with Clear Interfaces",
+    "goal": "Reuse one caller with different objects that support the same public operation, without a shared superclass.",
+    "paragraphs": [
+      "A caller can depend on what an object can do rather than its exact class. If an operation needs source.label, different classes can participate by providing compatible public label methods. This is commonly called duck typing; a custom superclass or a class-name branch is not required.",
+      "Compatibility includes the method's arguments, result and useful behavior, not only its spelling. The examples expect label to take no arguments and return displayable text. A public interface makes that expectation clear without exposing how each object stores or computes the text.",
+      "respond_to? can help inspect an optional capability, but a shared caller need not repeatedly check the class when its contract already requires that operation. An object missing the method violates that contract; decide where inputs should be validated rather than hiding every programming error behind a fallback."
+    ],
+    "code": "class Parcel\n  def label\n    \"Parcel ready\"\n  end\nend\nclass Ticket\n  def label\n    \"Ticket ready\"\n  end\nend\ndef announce(source)\n  puts source.label\nend\nannounce(Parcel.new)\nannounce(Ticket.new)",
+    "output": "Parcel ready\nTicket ready",
+    "experiments": [
+      {
+        "id": "third-participant",
+        "title": "Add an implementation without changing the caller",
+        "task": "Predict the labels. Add a Pickup class with a compatible label method and call announce on its instance without changing announce.",
+        "code": "class Parcel\n  def label\n    \"Parcel ready\"\n  end\nend\nclass Ticket\n  def label\n    \"Ticket ready\"\n  end\nend\ndef announce(source)\n  puts source.label\nend\n[Parcel.new, Ticket.new].each { |source| announce(source) }",
+        "output": "Parcel ready\nTicket ready",
+        "answer": "The caller only needs label, so a third class can supply that operation independently. Neither inheritance nor another conditional in announce is needed."
+      },
+      {
+        "id": "private-operation",
+        "title": "Distinguish an internal helper from an offered capability",
+        "task": "Predict the two capability checks. Move label above private and compare. Would a caller using an explicit source.label regard it as the same public interface before and after?",
+        "code": "class PublicNotice\n  def label\n    \"Ready\"\n  end\nend\nclass InternalNotice\n  private\n  def label\n    \"Internal\"\n  end\nend\np PublicNotice.new.respond_to?(:label)\np InternalNotice.new.respond_to?(:label)",
+        "output": "true\nfalse",
+        "answer": "A method hidden behind private is not the public operation expected by an explicit source.label call. Moving the definition into the public part offers the capability, while the class name itself is irrelevant to the contract."
+      }
+    ],
+    "pitfall": "Duck typing is not 'any object will work'. Participants must honor the required public method's arguments and behavior; merely sharing a method name is insufficient.",
+    "refs": ["Calling Methods", "Modules and Classes", "Object"],
+    "remaining": ""
+  },
+  {
     "slug": "inheritance",
     "title": "Specialize a class with inheritance",
-    "chapter": "Share and Extend Behavior",
+    "chapter": "Share Behavior and Organize Names",
     "goal": "Reuse a superclass and extend a method with super.",
     "paragraphs": [
       "A subclass inherits methods from its superclass. class UrgentNotice < Notice makes UrgentNotice a subclass of Notice. The subclass can use the inherited initialize method and define its own label method.",
@@ -971,7 +1450,7 @@
   {
     "slug": "modules",
     "title": "Share behavior with modules",
-    "chapter": "Share and Extend Behavior",
+    "chapter": "Share Behavior and Organize Names",
     "goal": "Share one set of instance methods across classes with include.",
     "paragraphs": [
       "A module can define methods for reuse. include makes its instance methods available to instances of the including class. Unlike a class, a module cannot create instances with new. A mixin is useful when several classes need behavior without sharing a superclass.",
@@ -1002,9 +1481,77 @@
     ]
   },
   {
+    "slug": "inherited-class-state",
+    "title": "Separate inherited behavior from shared state",
+    "chapter": "Share Behavior and Organize Names",
+    "goal": "Predict when inherited class methods use separate receiver state and when a class variable is shared.",
+    "paragraphs": [
+      "A subclass can inherit class methods, but Child.label is still called on the Child class object. Reading @label in that method reads Child's instance variable, not the parent class object's value. Inheriting the reader does not copy the parent's class-side state.",
+      "Ruby also has class variables written @@count. In the straightforward hierarchy here, one class variable is shared by the base class and its subclasses. It is not interchangeable with a per-object @count. An update through one subclass can therefore be visible through a sibling too.",
+      "Use separate class-side instance variables when each class object should own its state, and explicitly initialize that state where required. Do not translate another language's static field into @@ mechanically; choose the ownership and sharing behavior the operation actually needs."
+    ],
+    "code": "class Parcel\n  @label = \"base\"\n  def self.label\n    @label\n  end\nend\nclass ExpressParcel < Parcel\nend\np Parcel.label\np ExpressParcel.label",
+    "output": "\"base\"\nnil",
+    "experiments": [
+      {
+        "id": "child-state",
+        "title": "Initialize the inheriting receiver's own state",
+        "task": "Predict both labels. Change the child's @label and then remove that assignment. Does the inherited method fall back to the parent's @label?",
+        "code": "class Parcel\n  @label = \"base\"\n  def self.label\n    @label\n  end\nend\nclass ExpressParcel < Parcel\n  @label = \"child\"\nend\np Parcel.label\np ExpressParcel.label",
+        "output": "\"base\"\n\"child\"",
+        "answer": "The inherited method runs on ExpressParcel and reads that object's @label. Removing the child assignment makes it nil; it does not read Parcel's separate variable as a fallback."
+      },
+      {
+        "id": "shared-class-variable",
+        "title": "Observe a shared class variable through siblings",
+        "task": "Predict all three counts. Add OtherCounter.increment and compare the counts through the base and both subclasses.",
+        "code": "class Counter\n  @@count = 0\n  def self.increment\n    @@count = @@count + 1\n  end\n  def self.count\n    @@count\n  end\nend\nclass SpecialCounter < Counter\nend\nclass OtherCounter < Counter\nend\nSpecialCounter.increment\np Counter.count\np SpecialCounter.count\np OtherCounter.count",
+        "output": "1\n1\n1",
+        "answer": "All three readers access the same class variable in this hierarchy. An update through either subclass changes the shared count, unlike the separate class-side instance variables in the first example."
+      }
+    ],
+    "pitfall": "An inherited method and inherited or shared state are different questions. A class-side @variable belongs to its receiver; @@variables can be shared across the hierarchy.",
+    "refs": ["Assignment", "Modules and Classes"],
+    "remaining": ""
+  },
+  {
+    "slug": "namespaces",
+    "title": "Organize names without mixing in behavior",
+    "chapter": "Share Behavior and Organize Names",
+    "goal": "Use a module as a namespace and distinguish constant lookup from include.",
+    "paragraphs": [
+      "A constant name starts with an uppercase letter; PREFIX = \"Ship\" defines one. A module can group constants and classes so unrelated code can use the same short names without a collision. Shipping::Label refers to Label inside Shipping, while Billing::Label can name a different class. Nesting a class in a module does not by itself include any module instance methods.",
+      "Use :: to select a constant from a namespace, and . to call a method on the resulting object. Shipping::Label.new first finds the class constant, then calls new on that class. This is a naming role for a module, separate from its mixin role with include.",
+      "For a nested definition written as module Shipping; class Label; ... end; end, unqualified constant lookup can use the enclosing module nesting. Writing class Shipping::Label opens the named class without establishing the same lexical nesting. Use explicit names such as Shipping::PREFIX when that dependency should be unambiguous."
+    ],
+    "code": "module Shipping\n  class Label\n    def text\n      \"Parcel\"\n    end\n  end\nend\nmodule Billing\n  class Label\n    def text\n      \"Invoice\"\n    end\n  end\nend\nputs Shipping::Label.new.text\nputs Billing::Label.new.text",
+    "output": "Parcel\nInvoice",
+    "experiments": [
+      {
+        "id": "lexical-constant",
+        "title": "Resolve a constant through nesting",
+        "task": "Predict the label. Change PREFIX and add another class inside Shipping that uses it. Does putting a class in this namespace require include?",
+        "code": "module Shipping\n  PREFIX = \"Ship\"\n  class Label\n    def text\n      \"#{PREFIX}: parcel\"\n    end\n  end\nend\nputs Shipping::Label.new.text",
+        "output": "Ship: parcel",
+        "answer": "The nested class can resolve PREFIX through its lexical module nesting. The module groups the constant and class; no mixin inclusion is involved."
+      },
+      {
+        "id": "qualified-reopening",
+        "title": "Open a class through its qualified name",
+        "task": "Predict whether the unqualified PREFIX is recognized. Nest the second class body inside module Shipping instead, or use Shipping::PREFIX, and compare the lookup.",
+        "code": "module Shipping\n  PREFIX = \"Ship\"\n  class Label\n  end\nend\nclass Shipping::Label\n  def text\n    p defined?(PREFIX)\n    Shipping::PREFIX\n  end\nend\nputs Shipping::Label.new.text",
+        "output": "nil\nShip",
+        "answer": "The qualified class definition finds the same class object but does not add Shipping to the lexical nesting. The explicit Shipping::PREFIX works in either definition form. Nesting the body inside module Shipping also makes the unqualified constant available."
+      }
+    ],
+    "pitfall": "A namespace is not a mixin, and the qualified name of a class does not by itself determine its lexical nesting. Keep constant lookup separate from local-variable visibility and method inheritance.",
+    "refs": ["Modules and Classes", "Assignment", "Miscellaneous"],
+    "remaining": ""
+  },
+  {
     "slug": "class-methods",
     "title": "Distinguish instance and class methods",
-    "chapter": "Model State and Responsibilities",
+    "chapter": "Build Objects with Clear Interfaces",
     "goal": "Choose the receiver for an instance method or a method called on a class.",
     "paragraphs": [
       "In a class body, def label defines an instance method, called on objects such as Ticket.new. By contrast, def self.label defines a method on the class object itself, called as Ticket.label. The two methods can have the same name because their receivers are different.",
@@ -1038,7 +1585,7 @@
   {
     "slug": "singleton-methods",
     "title": "Give one object its own method",
-    "chapter": "Model State and Responsibilities",
+    "chapter": "Build Objects with Clear Interfaces",
     "goal": "Define a singleton method and connect it to Ruby class methods.",
     "paragraphs": [
       "A singleton method belongs to one particular object rather than all instances of its class. With def first.label, only first gets that definition. A call on another instance still uses the instance method supplied by the class.",
@@ -1072,41 +1619,41 @@
   {
     "slug": "class-state",
     "title": "Locate instance and class-side state",
-    "chapter": "Model State and Responsibilities",
-    "goal": "Predict which object owns an @variable and distinguish it from a shared @@variable.",
+    "chapter": "Build Objects with Clear Interfaces",
+    "goal": "Predict whether an @variable belongs to the class object or to one particular instance.",
     "paragraphs": [
       "An instance variable belongs to the current object, self. That rule also applies when self is a class. The @count assigned in the Counter class body belongs to the Counter class object; @count assigned in initialize belongs to each new Counter instance. The same spelling does not make them the same storage.",
-      "class Child < Parent declares a subclass that inherits methods from Parent. Class methods can be inherited too, but the receiver of Child.label is Child. Reading @label there reads Child's own instance variable, not the superclass object's @label. An instance variable that has not been assigned reads as nil. Inheriting a method therefore does not copy class-side instance-variable values.",
-      "Ruby also has class variables written @@count. In the straightforward inheritance example below, a class variable is shared by the base class and its subclasses. It is not interchangeable with the per-object @count. Prefer state whose owner is explicit; do not translate a static field into @@ mechanically."
+      "A class method reads or updates the class object's instance variables; an instance method does so on its own receiver. An instance variable that has not been assigned reads as nil. Giving the class an @label does not give its instances that value.",
+      "If you know static fields from another language, identify the intended owner before choosing Ruby storage. A class-side @variable follows the same per-object rule as any other instance variable. Inherited methods and shared class variables are compared after inheritance has been introduced."
     ],
     "code": "class Counter\n  @count = 100\n  def self.count\n    @count\n  end\n  def initialize(count)\n    @count = count\n  end\n  def count\n    @count\n  end\nend\np Counter.count\np Counter.new(3).count\np Counter.new(8).count",
     "output": "100\n3\n8",
     "experiments": [
       {
-        "id": "inherited-reader",
-        "title": "Inherit a reader, not its receiver's state",
-        "task": "Predict both labels. Add @label = \"child\" inside ExpressParcel's class body and compare. Which class object owns each value?",
-        "code": "class Parcel\n  @label = \"base\"\n  def self.label\n    @label\n  end\nend\nclass ExpressParcel < Parcel\nend\np Parcel.label\np ExpressParcel.label",
-        "output": "\"base\"\nnil",
-        "answer": "ExpressParcel inherits the class method, but it runs with self equal to ExpressParcel. Its @label is initially unset. Assigning @label in that class body supplies the child value without changing Parcel's value."
+        "id": "class-side-update",
+        "title": "Update only the class object's state",
+        "task": "Predict both counts. Create another instance, then call Counter.reset with another value. Which receivers' counts are affected?",
+        "code": "class Counter\n  @count = 100\n  def self.count\n    @count\n  end\n  def self.reset(value)\n    @count = value\n  end\n  def initialize(value)\n    @count = value\n  end\n  def count\n    @count\n  end\nend\nfirst = Counter.new(3)\nCounter.reset(7)\np Counter.count\np first.count",
+        "output": "7\n3",
+        "answer": "reset runs on the Counter class object and changes its @count. Each instance's @count belongs to that separate receiver, so another class-side reset does not reset the instances."
       },
       {
-        "id": "shared-class-variable",
-        "title": "Compare a shared class variable",
-        "task": "Predict all three counts. Add a call to OtherCounter.increment and check whether the base and sibling counts change too.",
-        "code": "class Counter\n  @@count = 0\n  def self.increment\n    @@count = @@count + 1\n  end\n  def self.count\n    @@count\n  end\nend\nclass SpecialCounter < Counter\nend\nclass OtherCounter < Counter\nend\nSpecialCounter.increment\np Counter.count\np SpecialCounter.count\np OtherCounter.count",
-        "output": "1\n1\n1",
-        "answer": "All three readers access the same class variable in this hierarchy. Incrementing through either subclass changes the shared value, unlike the separate class-side @label values in the previous experiment."
+        "id": "unset-state",
+        "title": "Read an instance variable before it has a value",
+        "task": "Predict both labels. Add @label = \"class\" inside the Parcel body, then add an initialize method assigning @label = \"instance\". Which addition changes which read?",
+        "code": "class Parcel\n  def self.label\n    @label\n  end\n  def label\n    @label\n  end\nend\np Parcel.label\np Parcel.new.label",
+        "output": "nil\nnil",
+        "answer": "Both receivers initially have unset @label variables and read nil. The class-body assignment changes only Parcel.label; the initializer changes the variable on each new instance."
       }
     ],
-    "pitfall": "A class-side @variable belongs to one class object; @@variables can be shared across an inheritance hierarchy. Neither should be chosen solely because another language calls a field static.",
+    "pitfall": "The class object and each instance have separate @variables. Using the same variable name on them does not create shared storage or copy a class-side value into each instance.",
     "refs": ["Assignment", "Modules and Classes"],
     "remaining": ""
   },
   {
     "slug": "indexed-access",
     "title": "Make indexing and assignment call methods",
-    "chapter": "Design Object Interfaces",
+    "chapter": "Build Objects with Clear Interfaces",
     "goal": "Implement [] and []= and recognize setter syntax as method calls.",
     "paragraphs": [
       "Indexing is not restricted to Array and Hash. cabinet[:top] calls cabinet.[](:top), and cabinet[:top] = \"map\" calls its []= method with the key and value. Defining those methods lets your object expose meaningful lookup and update operations.",
@@ -1140,7 +1687,7 @@
   {
     "slug": "method-lookup",
     "title": "Trace include, prepend and super",
-    "chapter": "Share and Extend Behavior",
+    "chapter": "Share Behavior and Organize Names",
     "goal": "Predict a method call's path through a class, a mixin and a superclass.",
     "paragraphs": [
       "For the ordinary instance-method calls here, Ruby searches prepended modules before the class, included modules after the class, then continues through the superclass chain. The first matching definition handles the call. A singleton method on the receiver can take precedence over these ordinary class instance methods.",
@@ -1174,7 +1721,7 @@
   {
     "slug": "operator-methods",
     "title": "Define an operator for your objects",
-    "chapter": "Design Object Interfaces",
+    "chapter": "Build Objects with Clear Interfaces",
     "goal": "Implement + as a method that combines two instances.",
     "paragraphs": [
       "Many Ruby operators are methods. The expression left + right calls the + method on left and passes right as its argument, just like left.+(right). Defining def +(other) lets your class give that operator a useful meaning.",
@@ -1332,7 +1879,7 @@
   {
     "slug": "callables",
     "title": "Store behavior with procs and lambdas",
-    "chapter": "Store and Compose Operations",
+    "chapter": "Compose Behavior with Callable Objects",
     "goal": "Save a block as a callable object and pass behavior to a method.",
     "paragraphs": [
       "A block can become a Proc object that you store in a variable and invoke with call. proc { |value| value * 2 } creates one; ->(value) { value * 2 } creates a lambda, which is also a Proc. Both can use local variables from the surrounding scope where they were created.",
@@ -1373,7 +1920,7 @@
   {
     "slug": "block-conversion",
     "title": "Convert between blocks and callable objects",
-    "chapter": "Store and Compose Operations",
+    "chapter": "Compose Behavior with Callable Objects",
     "goal": "Reuse one action with methods that expect either a block or a callable argument.",
     "paragraphs": [
       "A method can capture its attached block with a final parameter such as &action. Inside the method, action is a Proc object and action.call(value) invokes it. This gives the method an object it can store or pass elsewhere instead of only invoking the block with yield.",
@@ -1407,7 +1954,7 @@
   {
     "slug": "method-objects",
     "title": "Save and select existing methods",
-    "chapter": "Store and Compose Operations",
+    "chapter": "Compose Behavior with Callable Objects",
     "goal": "Store an existing method as a value without losing its receiving object.",
     "paragraphs": [
       "Writing object.label calls a method immediately. Writing object.method(:label) retrieves a Method object instead. Save it in a variable and use call later. The Method keeps its bound receiver, so the instance's state remains available when the method runs.",
@@ -1446,7 +1993,7 @@
   {
     "slug": "closures",
     "title": "Build operations that remember configuration",
-    "chapter": "Store and Compose Operations",
+    "chapter": "Compose Behavior with Callable Objects",
     "goal": "Return a lambda that retains local configuration or independent state after its creating method finishes.",
     "paragraphs": [
       "A closure is a callable that retains access to its surrounding local variables. A method can return a lambda whose body uses a parameter or local variable from that method. The lambda can use that captured scope even after the method has returned.",
@@ -1488,7 +2035,7 @@
   {
     "slug": "symbol-blocks",
     "title": "Shorten a block that calls one method",
-    "chapter": "Store and Compose Operations",
+    "chapter": "Compose Behavior with Callable Objects",
     "goal": "Choose between an explicit block and Symbol#to_proc when passing a simple operation.",
     "paragraphs": [
       "names.map { |name| name.upcase } sends upcase to each name. For this simple operation, names.map(&:upcase) expresses the same transformation. This is useful when the method name alone clearly communicates the operation.",
@@ -1529,7 +2076,7 @@
   {
     "slug": "refinements",
     "title": "Scope a method extension with refinements",
-    "chapter": "Limit the Reach of Changes",
+    "chapter": "Limit Definition and Extension Scope",
     "goal": "Activate an extension in a lexical scope.",
     "paragraphs": [
       "Reopening a class changes methods for its users broadly. A refinement can limit where an extension is active. Define the extension inside refine, then activate the containing module with using.",
@@ -1568,9 +2115,211 @@
     ]
   },
   {
+    "slug": "load-libraries",
+    "title": "Load a library and use its interface",
+    "chapter": "Combine Techniques to Solve Problems",
+    "goal": "Use require to load a bundled library and distinguish it from installing an additional gem.",
+    "paragraphs": [
+      "require loads a library so its constants and methods become available. The bundled JSON library parses JSON text into Ruby values and generates JSON text from suitable Ruby values. Parsed object keys are strings by default, so data[\"name\"] and data[:name] are different lookups.",
+      "These page examples use libraries present in the selected playground runtimes. require itself is not a gem installer. For an additional supported gem, choose Continue in full Playground, open Gemfile, add an entry such as gem \"rainbow\", press bundle install, then return to Source and require that library. The existing proxy downloads dependency metadata and packages; the inline lesson editor has no Gemfile control.",
+      "Installation support does not guarantee every gem works: native extensions, sockets or threads can prevent browser execution. Use only trusted gems and shared Gemfiles. Choose a library for the task rather than treating its entire API as a prerequisite. Date below operates on explicit date strings without depending on the current clock."
+    ],
+    "code": "require \"json\"\ndata = JSON.parse('{\"name\":\"map\",\"quantity\":2}')\nputs data[\"name\"]\np data[\"quantity\"]",
+    "output": "map\n2",
+    "experiments": [
+      {
+        "id": "round-trip",
+        "title": "Convert between Ruby values and a library format",
+        "task": "Predict the generated text and parsed quantity. Change the source quantity, then try reading restored[:quantity] instead of its string key.",
+        "code": "require \"json\"\ntext = JSON.generate({ name: \"map\", quantity: 2 })\nputs text\nrestored = JSON.parse(text)\np restored[\"quantity\"]",
+        "output": "{\"name\":\"map\",\"quantity\":2}\n2",
+        "answer": "Generation produces JSON text; parsing produces a new Hash with string keys by default. Changing the quantity changes the round-trip value. The symbol-key lookup does not find that parsed entry and returns nil."
+      },
+      {
+        "id": "date",
+        "title": "Use a date library instead of string arithmetic",
+        "task": "Predict the date. Change the input to the last day of a month and add two days. Which calendar rule does the library handle for you?",
+        "code": "require \"date\"\ndue = Date.iso8601(\"2026-12-30\")\nputs due + 2",
+        "output": "2027-01-01",
+        "answer": "Date adds calendar days and crosses month and year boundaries as needed. This avoids manually editing the characters or treating a formatted date as an ordinary integer."
+      }
+    ],
+    "pitfall": "require does not download an absent gem, and installed gems are not automatically compatible with WASM. The inline editor uses bundled libraries; install additional trusted gems through the full Playground's Gemfile workflow.",
+    "refs": ["Kernel#require", "JSON", "Date"],
+    "remaining": ""
+  },
+  {
+    "slug": "library-data-pipeline",
+    "title": "Parse, filter and summarize dated records",
+    "chapter": "Combine Techniques to Solve Problems",
+    "goal": "Combine JSON, Date and collection operations while keeping validation in a testable method.",
+    "paragraphs": [
+      "Libraries turn external formats into values that ordinary Ruby code can process. This workflow parses inline JSON records, selects dates up to a cutoff, computes line totals and generates a compact JSON result. No file or external service is needed for the input.",
+      "line_total converts string fields with Integer and rejects a nonpositive quantity with ArgumentError. Keeping that rule in a method lets later tests exercise a normal row, a boundary row and an invalid row without rerunning the whole date-filtering workflow.",
+      "Treat parsing failures separately from business rules. JSON::ParserError signals malformed JSON; a valid JSON structure can still contain an invalid quantity or date. Rescue only the failure the surrounding code is prepared to report."
+    ],
+    "code": "require \"json\"\nrequire \"date\"\ndef line_total(row)\n  quantity = Integer(row[\"quantity\"])\n  raise ArgumentError, \"quantity must be positive\" if quantity <= 0\n  Integer(row[\"price\"]) * quantity\nend\ntext = '[{\"price\":\"8\",\"quantity\":\"2\",\"due\":\"2026-12-01\"},{\"price\":\"5\",\"quantity\":\"1\",\"due\":\"2026-12-03\"}]'\nrows = JSON.parse(text)\ncutoff = Date.iso8601(\"2026-12-01\")\nselected = rows.select { |row| Date.iso8601(row[\"due\"]) <= cutoff }\ntotal = selected.sum { |row| line_total(row) }\nputs JSON.generate({ total: total })",
+    "output": "{\"total\":16}",
+    "experiments": [
+      {
+        "id": "cutoff",
+        "title": "Change the selection boundary without rewriting aggregation",
+        "task": "Predict the count and total. Move the cutoff forward by two days, then use a date before both records. Keep the summation unchanged.",
+        "code": "require \"json\"\nrequire \"date\"\nrows = JSON.parse('[{\"price\":8,\"quantity\":2,\"due\":\"2026-12-01\"},{\"price\":5,\"quantity\":1,\"due\":\"2026-12-03\"}]')\ncutoff = Date.iso8601(\"2026-12-01\")\nselected = rows.select { |row| Date.iso8601(row[\"due\"]) <= cutoff }\np selected.length\np selected.sum { |row| row[\"price\"] * row[\"quantity\"] }",
+        "output": "1\n16",
+        "answer": "The inclusive cutoff initially selects one record. Advancing it to December 3 selects both and totals 21. A cutoff before both records gives an empty selection and sum zero without changing the aggregation."
+      },
+      {
+        "id": "malformed-json",
+        "title": "Handle a format error at the parsing boundary",
+        "task": "Predict the recovery path. Replace the malformed text with a valid JSON array and compare. Does this rescue claim to validate the contents of every row?",
+        "code": "require \"json\"\nbegin\n  rows = JSON.parse('[invalid]')\n  puts rows.length\nrescue JSON::ParserError\n  puts \"Invalid JSON\"\nend",
+        "output": "Invalid JSON",
+        "answer": "Malformed JSON raises the specific parsing error and selects recovery. A valid array reaches its length output. This rescue does not validate dates, required keys or numeric business rules inside otherwise valid records."
+      }
+    ],
+    "pitfall": "Successful parsing does not prove that the data satisfies the operation's requirements. Separate format conversion, validation, selection and aggregation so their failures remain understandable.",
+    "refs": [
+      "JSON",
+      "Date",
+      "Enumerable#select",
+      "Enumerable#sum",
+      "Exceptions"
+    ],
+    "remaining": ""
+  },
+  {
+    "slug": "order-summary-challenge",
+    "title": "Build a configurable order summary",
+    "chapter": "Combine Techniques to Solve Problems",
+    "goal": "Extend an order workflow by combining validation, collection operations, configured callables and public interfaces.",
+    "paragraphs": [
+      "A small order workflow combines several earlier decisions: which rows are eligible, how to total them, which pricing policy applies and how to present the result. Keep those responsibilities separate so a change in one does not require another copy of the whole calculation.",
+      "The example filters nonpositive quantities, sums the remaining line totals and passes that subtotal to a configured pricing callable. Its policy is to ignore those quantities, not to report them as errors. The experiments introduce different requirements so you can decide deliberately where a new rule belongs.",
+      "Each experiment is a standalone starting point. Before editing, identify the existing behavior you want to retain and a boundary input that should exercise the new requirement. Then run both the ordinary input and that boundary instead of checking only the printed happy-path total."
+    ],
+    "code": "def total_for(lines, pricing)\n  eligible = lines.select { |line| line[:quantity] > 0 }\n  subtotal = eligible.sum { |line| line[:price] * line[:quantity] }\n  pricing.call(subtotal)\nend\ndef with_fee(fee)\n  ->(subtotal) { subtotal + fee }\nend\nlines = [\n  { price: 8, quantity: 2 },\n  { price: 5, quantity: 0 },\n  { price: 3, quantity: 1 }\n]\nputs total_for(lines, with_fee(4))",
+    "output": "23",
+    "experiments": [
+      {
+        "id": "shipping-policy",
+        "title": "Add a threshold without duplicating the calculation",
+        "task": "Predict the total. Add a line costing 1 with quantity 1 to reach the free-shipping boundary. Then add another pricing policy and select it from a Hash without changing total_for.",
+        "code": "def total_for(lines, pricing)\n  subtotal = lines.sum { |line| line[:price] * line[:quantity] }\n  pricing.call(subtotal)\nend\ndef shipping_policy(threshold, fee)\n  ->(subtotal) { subtotal >= threshold ? subtotal : subtotal + fee }\nend\nlines = [{ price: 8, quantity: 2 }, { price: 3, quantity: 1 }]\nputs total_for(lines, shipping_policy(20, 4))",
+        "output": "23",
+        "answer": "The initial subtotal is 19, so the policy adds 4. Reaching 20 removes that fee. A Hash can hold additional pricing callables, and total_for can keep invoking the selected policy through the same call interface."
+      },
+      {
+        "id": "presentation",
+        "title": "Add a presentation through a public contract",
+        "task": "Predict both summaries. Add a ReceiptSummary object offering format(total), then select the presenter through a Hash while leaving show unchanged.",
+        "code": "class PlainSummary\n  def format(total)\n    \"Total: #{total}\"\n  end\nend\nclass CompactSummary\n  def format(total)\n    \"#{total} credits\"\n  end\nend\ndef show(total, presenter)\n  puts presenter.format(total)\nend\nlines = [{ price: 8, quantity: 2 }, { price: 3, quantity: 1 }]\ntotal = lines.sum { |line| line[:price] * line[:quantity] }\nshow(total, PlainSummary.new)\nshow(total, CompactSummary.new)",
+        "output": "Total: 19\n19 credits",
+        "answer": "The calculation supplies one numeric total; each presenter implements the same public format(total) contract. Another compatible object needs no class-name branch or change in show."
+      },
+      {
+        "id": "invalid-rows",
+        "title": "Keep valid work while reporting invalid input",
+        "task": "Predict the valid total and rejected inputs. Add \"3\" and \"-1\" to quantities. Keep valid rows in the total, report invalid ones, and continue rescuing only the expected conversion or validation error.",
+        "code": "def quantity(text)\n  value = Integer(text)\n  raise ArgumentError, \"quantity must be positive\" if value <= 0\n  value\nend\nquantities = [\"2\", \"oops\", \"0\"]\ntotals = []\nrejected = []\nquantities.each do |text|\n  begin\n    totals.push(quantity(text) * 8)\n  rescue ArgumentError\n    rejected.push(text)\n  end\nend\np totals.sum\np rejected",
+        "output": "16\n[\"oops\", \"0\"]",
+        "answer": "The valid quantity contributes 16. Conversion rejects oops and the explicit guard rejects zero; each is recorded without adding a total. Adding 3 contributes 24 more, while -1 is rejected by the same validation rule. A broad rescue is unnecessary and could conceal unrelated defects."
+      }
+    ],
+    "pitfall": "Do not duplicate a complete workflow for every pricing rule or presenter. Keep the required interfaces explicit and test empty, invalid and boundary inputs as well as ordinary orders.",
+    "refs": [
+      "Enumerable#select",
+      "Enumerable#sum",
+      "Proc",
+      "Calling Methods",
+      "Exceptions"
+    ],
+    "remaining": ""
+  },
+  {
+    "slug": "test-order-calculation",
+    "title": "Test a calculation with explicit assertions",
+    "chapter": "Combine Techniques to Solve Problems",
+    "goal": "Test a preceding workflow's method with normal, boundary and invalid inputs, and recognize an assertion failure.",
+    "paragraphs": [
+      "A test states an expected result and compares it with what the operation actually returns. This lesson uses Test::Unit's assertion library, included in the pinned runtimes, to test the same line_total method used in the dated-record workflow. Each sample includes the method and test data so it runs independently.",
+      "assert_equal receives the expected value first and the actual result second. assert_raise checks that its block raises the specified error. The example checks an ordinary quantity, the smallest permitted positive quantity and the rejected zero boundary.",
+      "The samples call their test methods explicitly instead of relying on autorun at process exit, which this Worker lifecycle does not provide. The failure experiment catches only the assertion failure to show a concise FAIL label; in a normal test runner, leave failures to the runner so it reports an unsuccessful suite."
+    ],
+    "code": "require \"test/unit/assertions\"\ndef line_total(row)\n  quantity = Integer(row[\"quantity\"])\n  raise ArgumentError, \"quantity must be positive\" if quantity <= 0\n  Integer(row[\"price\"]) * quantity\nend\nclass OrderChecks\n  include Test::Unit::Assertions\n  def run\n    assert_equal 16, line_total({ \"price\" => \"8\", \"quantity\" => \"2\" })\n    assert_equal 8, line_total({ \"price\" => \"8\", \"quantity\" => \"1\" })\n    assert_raise(ArgumentError) { line_total({ \"price\" => \"8\", \"quantity\" => \"0\" }) }\n    puts \"3 checks passed\"\n  end\nend\nOrderChecks.new.run",
+    "output": "3 checks passed",
+    "experiments": [
+      {
+        "id": "failure",
+        "title": "Observe a deliberately wrong expectation",
+        "task": "Predict whether the check passes. Change expected from 99 to the correct total, then change the calculation's multiplier instead. Distinguish fixing a bad expectation from breaking the implementation.",
+        "code": "require \"test/unit/assertions\"\ndef line_total(row)\n  Integer(row[\"price\"]) * Integer(row[\"quantity\"])\nend\nclass OrderChecks\n  include Test::Unit::Assertions\n  def run\n    expected = 99\n    assert_equal expected, line_total({ \"price\" => \"8\", \"quantity\" => \"2\" })\n    puts \"PASS: line_total\"\n  rescue Test::Unit::AssertionFailedError\n    puts \"FAIL: line_total\"\n  end\nend\nOrderChecks.new.run",
+        "output": "FAIL: line_total",
+        "answer": "The actual total is 16, so the original expectation fails. Correcting expected to 16 passes. A test should represent the requirement; changing production arithmetic merely to satisfy an incorrect expected value would hide the mistake."
+      },
+      {
+        "id": "exception",
+        "title": "Test that an invalid input is rejected",
+        "task": "Predict the check. Remove the raise guard, then restore it and change the tested quantity to a positive value. Does assert_raise still observe the required error?",
+        "code": "require \"test/unit/assertions\"\ndef line_total(row)\n  quantity = Integer(row[\"quantity\"])\n  raise ArgumentError, \"quantity must be positive\" if quantity <= 0\n  Integer(row[\"price\"]) * quantity\nend\nclass OrderChecks\n  include Test::Unit::Assertions\n  def run\n    assert_raise(ArgumentError) { line_total({ \"price\" => \"8\", \"quantity\" => \"0\" }) }\n    puts \"PASS: invalid quantity\"\n  rescue Test::Unit::AssertionFailedError\n    puts \"FAIL: invalid quantity\"\n  end\nend\nOrderChecks.new.run",
+        "output": "PASS: invalid quantity",
+        "answer": "Zero triggers the guard, so assert_raise passes. Without the guard, zero returns a numeric result instead and the assertion fails. A positive quantity also returns normally, so expecting an ArgumentError for it fails."
+      }
+    ],
+    "pitfall": "Printing an expected value is not a test. Compare it with the actual method result, check boundary and error behavior, and do not rely on process-exit autorun in this playground.",
+    "refs": ["Test::Unit assertions", "Kernel#require", "Exceptions"],
+    "remaining": "",
+    "variants": {
+      "3.2": {
+        "output": "Ignoring debug-1.7.1 because its extensions are not built. Try: gem pristine debug --version 1.7.1\nIgnoring rbs-2.8.2 because its extensions are not built. Try: gem pristine rbs --version 2.8.2\n3 checks passed",
+        "versionNote": "This pinned runtime prints RubyGems warnings about unrelated unbuilt extensions while loading the assertion library. The checks run afterward; those warnings are not assertion failures and do not ask you to rebuild gems in this browser.",
+        "experiments": [
+          {
+            "id": "failure",
+            "title": "Observe a deliberately wrong expectation",
+            "task": "Predict whether the check passes. Change expected from 99 to the correct total, then change the calculation's multiplier instead. Distinguish fixing a bad expectation from breaking the implementation.",
+            "code": "require \"test/unit/assertions\"\ndef line_total(row)\n  Integer(row[\"price\"]) * Integer(row[\"quantity\"])\nend\nclass OrderChecks\n  include Test::Unit::Assertions\n  def run\n    expected = 99\n    assert_equal expected, line_total({ \"price\" => \"8\", \"quantity\" => \"2\" })\n    puts \"PASS: line_total\"\n  rescue Test::Unit::AssertionFailedError\n    puts \"FAIL: line_total\"\n  end\nend\nOrderChecks.new.run",
+            "output": "Ignoring debug-1.7.1 because its extensions are not built. Try: gem pristine debug --version 1.7.1\nIgnoring rbs-2.8.2 because its extensions are not built. Try: gem pristine rbs --version 2.8.2\nFAIL: line_total",
+            "answer": "The actual total is 16, so the original expectation fails. Correcting expected to 16 passes. A test should represent the requirement; changing production arithmetic merely to satisfy an incorrect expected value would hide the mistake."
+          },
+          {
+            "id": "exception",
+            "title": "Test that an invalid input is rejected",
+            "task": "Predict the check. Remove the raise guard, then restore it and change the tested quantity to a positive value. Does assert_raise still observe the required error?",
+            "code": "require \"test/unit/assertions\"\ndef line_total(row)\n  quantity = Integer(row[\"quantity\"])\n  raise ArgumentError, \"quantity must be positive\" if quantity <= 0\n  Integer(row[\"price\"]) * quantity\nend\nclass OrderChecks\n  include Test::Unit::Assertions\n  def run\n    assert_raise(ArgumentError) { line_total({ \"price\" => \"8\", \"quantity\" => \"0\" }) }\n    puts \"PASS: invalid quantity\"\n  rescue Test::Unit::AssertionFailedError\n    puts \"FAIL: invalid quantity\"\n  end\nend\nOrderChecks.new.run",
+            "output": "Ignoring debug-1.7.1 because its extensions are not built. Try: gem pristine debug --version 1.7.1\nIgnoring rbs-2.8.2 because its extensions are not built. Try: gem pristine rbs --version 2.8.2\nPASS: invalid quantity",
+            "answer": "Zero triggers the guard, so assert_raise passes. Without the guard, zero returns a numeric result instead and the assertion fails. A positive quantity also returns normally, so expecting an ArgumentError for it fails."
+          }
+        ]
+      },
+      "3.3": {
+        "output": "Ignoring debug-1.9.1 because its extensions are not built. Try: gem pristine debug --version 1.9.1\nIgnoring racc-1.7.3 because its extensions are not built. Try: gem pristine racc --version 1.7.3\nIgnoring rbs-3.4.0 because its extensions are not built. Try: gem pristine rbs --version 3.4.0\n3 checks passed",
+        "versionNote": "This pinned runtime prints RubyGems warnings about unrelated unbuilt extensions while loading the assertion library. The checks run afterward; those warnings are not assertion failures and do not ask you to rebuild gems in this browser.",
+        "experiments": [
+          {
+            "id": "failure",
+            "title": "Observe a deliberately wrong expectation",
+            "task": "Predict whether the check passes. Change expected from 99 to the correct total, then change the calculation's multiplier instead. Distinguish fixing a bad expectation from breaking the implementation.",
+            "code": "require \"test/unit/assertions\"\ndef line_total(row)\n  Integer(row[\"price\"]) * Integer(row[\"quantity\"])\nend\nclass OrderChecks\n  include Test::Unit::Assertions\n  def run\n    expected = 99\n    assert_equal expected, line_total({ \"price\" => \"8\", \"quantity\" => \"2\" })\n    puts \"PASS: line_total\"\n  rescue Test::Unit::AssertionFailedError\n    puts \"FAIL: line_total\"\n  end\nend\nOrderChecks.new.run",
+            "output": "Ignoring debug-1.9.1 because its extensions are not built. Try: gem pristine debug --version 1.9.1\nIgnoring racc-1.7.3 because its extensions are not built. Try: gem pristine racc --version 1.7.3\nIgnoring rbs-3.4.0 because its extensions are not built. Try: gem pristine rbs --version 3.4.0\nFAIL: line_total",
+            "answer": "The actual total is 16, so the original expectation fails. Correcting expected to 16 passes. A test should represent the requirement; changing production arithmetic merely to satisfy an incorrect expected value would hide the mistake."
+          },
+          {
+            "id": "exception",
+            "title": "Test that an invalid input is rejected",
+            "task": "Predict the check. Remove the raise guard, then restore it and change the tested quantity to a positive value. Does assert_raise still observe the required error?",
+            "code": "require \"test/unit/assertions\"\ndef line_total(row)\n  quantity = Integer(row[\"quantity\"])\n  raise ArgumentError, \"quantity must be positive\" if quantity <= 0\n  Integer(row[\"price\"]) * quantity\nend\nclass OrderChecks\n  include Test::Unit::Assertions\n  def run\n    assert_raise(ArgumentError) { line_total({ \"price\" => \"8\", \"quantity\" => \"0\" }) }\n    puts \"PASS: invalid quantity\"\n  rescue Test::Unit::AssertionFailedError\n    puts \"FAIL: invalid quantity\"\n  end\nend\nOrderChecks.new.run",
+            "output": "Ignoring debug-1.9.1 because its extensions are not built. Try: gem pristine debug --version 1.9.1\nIgnoring racc-1.7.3 because its extensions are not built. Try: gem pristine racc --version 1.7.3\nIgnoring rbs-3.4.0 because its extensions are not built. Try: gem pristine rbs --version 3.4.0\nPASS: invalid quantity",
+            "answer": "Zero triggers the guard, so assert_raise passes. Without the guard, zero returns a numeric result instead and the assertion fails. A positive quantity also returns normally, so expecting an ArgumentError for it fails."
+          }
+        ]
+      }
+    }
+  },
+  {
     "slug": "special-forms",
     "title": "Preserve or disable a method name",
-    "chapter": "Share and Extend Behavior",
+    "chapter": "Share Behavior and Organize Names",
     "goal": "Keep an existing implementation under another name or block a method in a subclass.",
     "paragraphs": [
       "alias introduces another name for an existing method at that point in the program. undef makes a method unavailable through that class. These forms affect an interface, so ordinary method definitions are often clearer when no aliasing is needed. The respond_to? method checks whether an object offers the named method.",

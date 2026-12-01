@@ -21,6 +21,8 @@ Give each lesson one primary chapter according to its actual goal, Example and E
 
 Only after the boundaries are coherent, order chapters and lessons by prerequisites. Inspect Examples and every Experiment, including incidental APIs and syntax: either introduce each prerequisite before use, explain the small local requirement explicitly, or move/simplify the exercise. Source-array order alone does not establish that the learner can reach a prerequisite before a chapter-sorted lesson.
 
+For a redesign, keep a compact prerequisite ledger for new or moved lessons that covers the Example and every Experiment; record the first use that determines each placement, not just the topic named in the goal. Check its edges against each version's resolved navigation. If only an advanced Experiment needs a later concept, split or relocate that experiment rather than postponing the basic outcome with it.
+
 Before implementing a redesign, present the purpose map, boundaries and consequential moves. If those decisions are already approved in the conversation, use them without another approval loop. Keep the full evolving chapter list in project data/documentation, not in this reusable skill.
 
 | Decision                   | Evidence required                                                                                                                                                                        |

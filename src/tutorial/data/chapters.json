@@ -1,15 +1,14 @@
 [
-  "Run and Inspect Code",
-  "Represent and Transform Values",
-  "Choose and Repeat Actions",
-  "Group and Find Data",
-  "Reuse and Customize Operations",
-  "Model State and Responsibilities",
-  "Share and Extend Behavior",
-  "Design Object Interfaces",
-  "Limit the Reach of Changes",
+  "Use Values, Conditions and Collections",
+  "Understand Shared References and Changes",
+  "Reuse Operations with Methods and Blocks",
+  "Transform, Search and Summarize Data",
+  "Build Objects with Clear Interfaces",
+  "Share Behavior and Organize Names",
   "Recover from Failures",
-  "Store and Compose Operations",
+  "Compose Behavior with Callable Objects",
   "Choose a Handler for Data",
-  "Understand Script Startup and Exit"
+  "Limit Definition and Extension Scope",
+  "Understand Script Startup and Exit",
+  "Combine Techniques to Solve Problems"
 ]
