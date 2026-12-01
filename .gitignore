@@ -1,7 +1,6 @@
 node_modules/
 .wrangler/
 public/
-/assets/lsp/
 /build/
 /vendor/
 /scripts/lsp/build/

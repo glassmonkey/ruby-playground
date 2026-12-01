@@ -1,0 +1,91 @@
+{
+  "typeprof": {
+    "version": "0.33.2",
+    "sha256": "aa777c684d578ed27dc3e5d4bc4104c9eb5a76eedf7f5dd3366d571eaa6ca7c3",
+    "source": "https://rubygems.org/downloads/typeprof-0.33.2.gem",
+    "license": "MIT",
+    "runtimeDependencies": [
+      {
+        "name": "prism",
+        "requirement": ">= 1.4.0"
+      },
+      {
+        "name": "rbs",
+        "requirement": ">= 3.6.0"
+      }
+    ]
+  },
+  "analysisRuby": "4.0.0",
+  "rubyWasm": "2.10.1",
+  "prism": {
+    "version": "1.7.0",
+    "targets": [
+      "3.3",
+      "4.0"
+    ]
+  },
+  "files": {
+    "versioned/core-3.3.json": {
+      "bytes": 1926792,
+      "sha256": "d6ecbf1415cf80978f6ed528c9dca8fec204d563604a6dbd9447c72e40818120",
+      "gzipBytes": 402103,
+      "gzipSha256": "e8f6fb7e0d758a195712fabbaae4bff2d34e7f640e0bedc5572ffd70b5dc329e"
+    },
+    "versioned/core-4.0.json": {
+      "bytes": 2186727,
+      "sha256": "95a8daa87b42345515c21564b83df904ba6e0931bf1857210b8bdf34b6e8d396",
+      "gzipBytes": 450443,
+      "gzipSha256": "d69f00f6748354c043af07f0483ecf470070820bdf2585a94f23d9e26e78e98d"
+    },
+    "typeprof-analysis.wasm": {
+      "bytes": 68605538,
+      "sha256": "c090a01f1afdbaa83815e72e3c8bcf20640c6b9693543bbdf67a00ae59969c07",
+      "gzipBytes": 20405007,
+      "gzipSha256": "dfc12260de297ba2a8e7cff513b8f1a12ef22603377da6d27a654b263b939a09"
+    },
+    "analysis_server.rb": {
+      "bytes": 14797,
+      "sha256": "4120dff47392a38e9b3195c381cc244a8867b2379520823621ab22ed8fcc4888"
+    },
+    "runtime-notice.txt": {
+      "bytes": 61807,
+      "sha256": "2e7e38bdf9938cc0a621f544c87166e14f64c6f411c540c57e006fdb8cd12b01"
+    },
+    "versioned/RBS-BSDL": {
+      "bytes": 1276,
+      "sha256": "210c7cbebe4ac8dc2944af3e2486ca3b00a023322bf861a0784474d285df1b9e"
+    },
+    "versioned/RBS-COPYING": {
+      "bytes": 2432,
+      "sha256": "ce18e8cf25116b1337ec71be21379ca2deb6a0468a09426135fa22744aeff162"
+    },
+    "versioned/adapter.rb": {
+      "bytes": 1107,
+      "sha256": "8b6895eea2f812168faa765ad998577d845b72ebf9ebb31182aee530a0d2b857"
+    }
+  },
+  "core": {
+    "3.3": {
+      "rbs": "3.4.0",
+      "source": "https://rubygems.org/downloads/rbs-3.4.0.gem",
+      "gemSha256": "51c628482a9fa48ab8f14b861cc109f6d7d6339ceacf1ad826b02ec2a98c8b80",
+      "files": 83,
+      "bytes": 1926792,
+      "gzipBytes": 402103,
+      "gzipSha256": "e8f6fb7e0d758a195712fabbaae4bff2d34e7f640e0bedc5572ffd70b5dc329e",
+      "sha256": "d6ecbf1415cf80978f6ed528c9dca8fec204d563604a6dbd9447c72e40818120",
+      "license": "Ruby OR BSD-2-Clause"
+    },
+    "4.0": {
+      "rbs": "3.10.0",
+      "source": "https://rubygems.org/downloads/rbs-3.10.0.gem",
+      "gemSha256": "e75b5f1313c71c9ee0fcea68bf97d3e5fe8ec7a641d4b5cd18bbc28c94ddf298",
+      "files": 84,
+      "bytes": 2186727,
+      "gzipBytes": 450443,
+      "gzipSha256": "d69f00f6748354c043af07f0483ecf470070820bdf2585a94f23d9e26e78e98d",
+      "sha256": "95a8daa87b42345515c21564b83df904ba6e0931bf1857210b8bdf34b6e8d396",
+      "license": "Ruby OR BSD-2-Clause"
+    }
+  }
+}

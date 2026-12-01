@@ -18,14 +18,9 @@ jobs:
       - run: npm ci
       - run: npm ci --prefix proxy
       - run: npm --prefix proxy run test:fixtures
+      - run: npm run lsp:verify
       - run: npm run check
       - run: npx playwright install --with-deps chromium
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "4.0.7"
-          bundler-cache: false
-      - run: npm run lsp:build
-      - run: npm run lsp:verify
       - id: e2e-production
         run: npm run test:e2e
       - id: e2e-development

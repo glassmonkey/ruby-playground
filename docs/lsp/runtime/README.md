@@ -39,35 +39,46 @@ range against the untouched UTF-16 snapshot. It also provides lexical local
 variable candidates from the active Prism scope; method/type candidates and
 details still come from TypeProf. It does not call Ruby LSP as a fallback.
 
-## Build and verify assets
+## Generated assets and verification
 
-The clean build uses Ruby 4.0.7 as the host, `ruby_wasm` 2.10.1, Ruby 4.0.0
-source, WASI SDK 24.0 and Binaryen 108. `Gemfile.lock` pins TypeProf and build
-dependencies. The build fetches the TypeProf gem and RBS 3.4.0/3.10.0 archives,
-checks their hashes, and verifies canonical core hashes before writing public
-assets.
+The generated distribution in `assets/lsp/` is committed to Git. CI verifies
+those exact files and copies them into `public/lsp/`; it does not build the WASM
+or fetch Ruby gems/RBS archives. This keeps CI and deployment independent of the
+WASI toolchain and network build inputs.
 
 ```sh
 npm ci
-npm run lsp:build
 npm run lsp:verify
 npm run build
 ```
 
-`lsp:build` recreates ignored `assets/lsp/` content from the pinned sources.
-Vite copies this `publicDir` directory to the site's `/lsp/` output. The generated
-`manifest.json` records TypeProf version, archive SHA/license/dependencies,
-asset byte counts and SHA-256 values. The Worker downloads the `.gz` payloads,
-decompresses them locally, verifies both representations against the manifest,
-and only then compiles WASM or mounts core signatures. Hash query parameters
-let immutable browser cache entries change when an artifact changes.
+When runtime inputs change, a maintainer regenerates the distribution locally
+with the pinned Ruby/WASI toolchain and updates it in the same change as its
+source or version metadata:
+
+```sh
+npm run lsp:build
+npm run lsp:verify
+```
+
+Review the resulting manifest and all generated files before committing. The
+manifest records TypeProf version, source archive SHA/license/dependencies,
+asset byte counts and SHA-256 values. `lsp:verify` checks those recorded values,
+compiles the compressed WASM in the browser WASI shim, boots the 3.3/4.0
+versioned cores and exercises completion examples. Vite's `publicDir: "assets"`
+copies the tracked `assets/lsp/` files into the site's `/lsp/` output during
+`npm run build`. The Worker decompresses the `.gz` payloads, verifies both
+representations against the manifest, then compiles WASM or mounts core
+signatures. Hash query parameters let immutable browser cache entries change
+when an artifact changes.
 
 The selected cold transfer is the shared analysis WASM, the selected RBS core,
-the two small Ruby adapters, and the manifest. Each build's generated
-`assets/lsp/manifest.json` is authoritative for the bytes produced by that build.
-`build-assets.rb` calculates hashes from generated files, and `lsp:verify`
-checks those files against the manifest. This checks manifest-to-file
-consistency; it does not guarantee bit-for-bit reproducible WASM output.
+the two small Ruby adapters, and the manifest. The committed
+`assets/lsp/manifest.json` is authoritative for the shipped bytes.
+`build-assets.rb` calculates hashes from locally generated files, and
+`lsp:verify` checks tracked files against the manifest. This checks
+manifest-to-file consistency; it does not guarantee bit-for-bit reproducible
+WASM output.
 
 For the earlier Ruby LSP runtime, the local generated manifest recorded WASM
 SHA-256 `913e37a91777a0e9e5ef6114eb0b3dc8e1d3ac990a15c144c6a0afc606daae5c`
