@@ -2317,6 +2317,685 @@
     }
   },
   {
+    "slug": "literal-forms",
+    "title": "Choose another spelling for text and lists",
+    "chapter": "Use Values, Conditions and Collections",
+    "goal": "Relate percent literals and heredocs to familiar String, Symbol and Array values without confusing their interpolation rules.",
+    "paragraphs": [
+      "%w[map pen] constructs an Array of strings separated by whitespace; %i[ready packed] constructs symbols instead. These are value-construction forms, not new collection types. Capital %W and %I variants allow interpolation; use ordinary arrays when explicit elements communicate the data more clearly.",
+      "%q{...} behaves like single-quoted text without interpolation, while %Q{...} allows double-quoted interpolation. A heredoc beginning with <<~TEXT reads through its matching TEXT terminator and removes common indentation. Quoting its identifier, as in <<~'TEXT', disables interpolation."
+    ],
+    "code": "p %w[map pen]\np %i[ready packed]\nname = \"map\"\np %W[item #{name}]",
+    "output": "[\"map\", \"pen\"]\n[:ready, :packed]\n[\"item\", \"map\"]",
+    "experiments": [
+      {
+        "id": "interpolation",
+        "title": "Compare literal and interpolated percent strings",
+        "task": "Predict both lines. Change name, then change %q to %Q. Does choosing a different delimiter alone enable interpolation?",
+        "code": "name = \"map\"\nputs %q{item #{name}}\nputs %Q{item #{name}}",
+        "output": "item #{name}\nitem map",
+        "answer": "The lowercase form keeps the interpolation characters as text. The uppercase form evaluates name. Delimiters do not themselves decide interpolation."
+      },
+      {
+        "id": "heredoc",
+        "title": "Keep multiline text readable in the source",
+        "task": "Predict the indentation and interpolation. Change <<~TEXT to <<~'TEXT', retaining the unquoted closing TEXT line, and compare.",
+        "code": "name = \"map\"\ntext = <<~TEXT\n  Item: #{name}\n  Ready\nTEXT\nputs text",
+        "output": "Item: map\nReady",
+        "answer": "The squiggly heredoc strips the common indentation. Quoting the opening identifier preserves #{name} literally while the same closing identifier still ends the text."
+      }
+    ],
+    "pitfall": "Percent forms and heredocs do not all share one interpolation rule. Match their case or quoted delimiter to whether the text should be evaluated.",
+    "refs": ["Literals"],
+    "remaining": ""
+  },
+  {
+    "slug": "rational-values",
+    "title": "Keep fractional arithmetic exact",
+    "chapter": "Use Values, Conditions and Collections",
+    "goal": "Choose Rational values when an exact fraction matters instead of assuming every division or decimal is exact.",
+    "paragraphs": [
+      "Integer division and floating-point division solve different problems from exact fractional arithmetic. Rational(1, 3) represents a ratio of integers; operations on suitable Rational values retain exact numerator and denominator rather than rounding to binary floating point.",
+      "Use numerator and denominator to inspect a fraction. The r literal suffix also constructs Rational values, such as 1r / 3. Converting to a Float with to_f changes the representation; it does not make a previously rounded floating-point calculation exact."
+    ],
+    "code": "fraction = Rational(1, 2) + Rational(1, 3)\np fraction.numerator\np fraction.denominator\np(1r / 3 * 3 == 1)",
+    "output": "5\n6\ntrue",
+    "experiments": [
+      {
+        "id": "decimal-comparison",
+        "title": "Compare a rounded decimal sum with exact ratios",
+        "task": "Predict both comparisons. Replace the fractions with equivalent r literals, then compare with converting the final fraction to_f.",
+        "code": "p(0.1 + 0.2 == 0.3)\np(Rational(1, 10) + Rational(2, 10) == Rational(3, 10))",
+        "output": "false\ntrue",
+        "answer": "These decimal Float values are not all represented exactly in binary, while the Rational operations compare exact ratios. Converting a fraction to Float returns to a rounded representation."
+      },
+      {
+        "id": "division",
+        "title": "Choose division semantics deliberately",
+        "task": "Predict all three results. Change the numerator to 2 and inspect each result again.",
+        "code": "p 1 / 3\np (1r / 3).numerator\np (1r / 3).denominator",
+        "output": "0\n1\n3",
+        "answer": "Integer division discards the fractional part here. The Rational form preserves a numerator and denominator, so changing the numerator changes the represented fraction instead of forcing an integer result."
+      }
+    ],
+    "pitfall": "Using Rational after a rounded Float calculation cannot reconstruct the intended original arithmetic automatically. Construct exact ratios at the point where exactness matters.",
+    "refs": ["Rational", "Literals", "Integer", "Float"],
+    "remaining": ""
+  },
+  {
+    "slug": "complex-values",
+    "title": "Calculate with real and imaginary components",
+    "chapter": "Use Values, Conditions and Collections",
+    "goal": "Use Complex as a numeric value with two components rather than encoding it as unrelated text or coordinates.",
+    "paragraphs": [
+      "Complex(1, 2) creates the value with real component 1 and imaginary component 2. The i literal suffix is another construction form. Arithmetic follows complex-number rules; in particular the imaginary unit multiplied by itself is -1.",
+      "real and imaginary read the components. conjugate reverses the sign of the imaginary component, while abs2 returns the squared magnitude. These operations are numeric behavior, not string manipulation of a printed representation."
+    ],
+    "code": "value = Complex(1, 2)\nproduct = value * value\np product.real\np product.imaginary",
+    "output": "-3\n4",
+    "experiments": [
+      {
+        "id": "literal",
+        "title": "Compare the constructor with an imaginary literal",
+        "task": "Predict the equality and components. Change the imaginary component in just one construction form, then make the two forms equivalent again.",
+        "code": "first = Complex(1, 2)\nsecond = 1 + 2i\np(first == second)\np second.real\np second.imaginary",
+        "output": "true\n1\n2",
+        "answer": "The constructor and literal arithmetic initially describe the same Complex value. Changing only one imaginary component makes the numeric values unequal."
+      },
+      {
+        "id": "conjugate",
+        "title": "Use an operation on the numeric value",
+        "task": "Predict the conjugate's components and squared magnitude. Change the imaginary component from 2 to -2 and compare.",
+        "code": "value = Complex(1, 2)\nother = value.conjugate\np other.real\np other.imaginary\np value.abs2",
+        "output": "1\n-2\n5",
+        "answer": "Conjugation reverses the imaginary sign. The squared magnitude adds the squares of the components, so reversing a sign does not change it."
+      }
+    ],
+    "pitfall": "A Complex value is not an Array pair or formatted string. Choose the numeric operations appropriate to its components instead of inferring behavior from its printed form.",
+    "refs": ["Complex", "Literals"],
+    "remaining": ""
+  },
+  {
+    "slug": "optional-blocks",
+    "title": "Offer a default behavior when no block is given",
+    "chapter": "Reuse Operations with Methods and Blocks",
+    "goal": "Design one method that accepts an optional block without unconditionally calling yield.",
+    "paragraphs": [
+      "block_given? tells a method whether its current call has an attached block. Check it before yield when the operation should also work without a block. Choose an explicit default result for that case rather than assuming every caller supplies behavior.",
+      "A block's presence and its returned value are separate facts. A supplied block can legitimately return nil or false. Do not treat a falsey block result as evidence that no block was given."
+    ],
+    "code": "def label(name)\n  if block_given?\n    yield name\n  else\n    \"Item: #{name}\"\n  end\nend\np label(\"map\")\np label(\"map\") { |name| name.upcase }",
+    "output": "\"Item: map\"\n\"MAP\"",
+    "experiments": [
+      {
+        "id": "falsey-result",
+        "title": "Distinguish an absent block from a falsey result",
+        "task": "Predict all three results. Change false to nil in the supplied block. Should that make the method choose its no-block default?",
+        "code": "def choose\n  return \"default\" unless block_given?\n  yield\nend\np choose\np choose { false }\np choose { nil }",
+        "output": "\"default\"\nfalse\nnil",
+        "answer": "The presence check succeeds for either supplied block, regardless of the result it returns. A nil or false result is still a result from the block, not an absent block."
+      },
+      {
+        "id": "invocation",
+        "title": "Decide when an optional block is actually invoked",
+        "task": "Predict the lines. Move yield above the enabled guard and compare a disabled call that still has a block.",
+        "code": "def perform(enabled)\n  return \"disabled\" unless enabled\n  yield if block_given?\n  \"finished\"\nend\np perform(false) { puts \"Action\" }\np perform(true) { puts \"Action\" }",
+        "output": "\"disabled\"\nAction\n\"finished\"",
+        "answer": "Attaching a block does not force its execution. The disabled call exits before yield; moving invocation before that guard would execute the action on that path too."
+      }
+    ],
+    "pitfall": "block_given? tests presence, not the truthiness of a block's result. An optional interface needs a deliberate no-block path before it calls yield.",
+    "refs": ["Kernel", "Methods", "Calling Methods"],
+    "remaining": ""
+  },
+  {
+    "slug": "block-binding",
+    "title": "Predict which call receives an attached block",
+    "chapter": "Reuse Operations with Methods and Blocks",
+    "goal": "Distinguish brace and do/end binding and use parentheses to make the intended receiver explicit.",
+    "paragraphs": [
+      "Braces and do ... end can describe the same block body, but they have different precedence when method calls are nested without parentheses. Braces bind more tightly to the nearer call; do ... end can attach to the outer call. A mechanical replacement can therefore change which operation gets the block.",
+      "The assignments below keep the outer call unambiguous; adding another outer call such as puts without parentheses would introduce another binding candidate. Prefer explicit parentheses when the relationship matters more than saving punctuation."
+    ],
+    "code": "def inner\n  block_given? ? yield(\"inner\") : \"inner\"\nend\ndef outer(value)\n  text = \"outer(#{value})\"\n  block_given? ? yield(text) : text\nend\nbrace = outer inner { |text| text.upcase }\nwords = outer inner do |text|\n  text.upcase\nend\nputs brace\nputs words",
+    "output": "outer(INNER)\nOUTER(INNER)",
+    "experiments": [
+      {
+        "id": "parentheses",
+        "title": "Attach braces to an explicitly grouped outer call",
+        "task": "Predict both results. Remove the parentheses around inner in the second assignment and compare which method receives the braces.",
+        "code": "def inner\n  block_given? ? \"inner block\" : \"inner\"\nend\ndef outer(value)\n  block_given? ? \"outer block\" : value\nend\nfirst = outer inner { 1 }\nsecond = outer(inner) { 1 }\nputs first\nputs second",
+        "output": "inner block\nouter block",
+        "answer": "The ungrouped braces attach to inner. Parenthesizing the outer call's argument makes the following braces its block instead, even though the block body itself is unchanged."
+      },
+      {
+        "id": "presence",
+        "title": "Inspect both receivers before invoking anything",
+        "task": "Predict both presence checks. Replace the braces with do/end and retain the assignment form.",
+        "code": "def inner\n  puts \"inner: #{block_given?}\"\n  \"value\"\nend\ndef outer(value)\n  puts \"outer: #{block_given?}\"\n  value\nend\nresult = outer inner { \"action\" }\nputs result",
+        "output": "inner: true\nouter: false\nvalue",
+        "answer": "The brace block belongs to inner, even though neither helper invokes it. The do/end form in this assignment attaches to outer and reverses the two presence checks."
+      }
+    ],
+    "pitfall": "Do not replace braces with do/end blindly in an unparenthesized nested call. Group the intended call explicitly instead of relying on indentation.",
+    "refs": ["Calling Methods", "Precedence"],
+    "remaining": ""
+  },
+  {
+    "slug": "hash-fetch",
+    "title": "Choose an explicit missing-key policy",
+    "chapter": "Transform, Search and Summarize Data",
+    "goal": "Distinguish absent keys from stored nil/false and choose fetch defaults, blocks or errors deliberately.",
+    "paragraphs": [
+      "Hash#fetch returns the stored value when the key exists, including nil or false. For an absent key it can use an explicit default or a fallback block; with neither it raises KeyError. This differs from applying || to the result of [], which also replaces stored falsey values.",
+      "A default argument is evaluated before the call even when the key exists. A fallback block runs only for an absent key. Choose the block when computing the default should be lazy or have no effects for existing entries."
+    ],
+    "code": "settings = { mode: nil, enabled: false }\np settings.fetch(:mode, \"safe\")\np settings.fetch(:enabled, true)\np settings.fetch(:missing, \"safe\")",
+    "output": "nil\nfalse\n\"safe\"",
+    "experiments": [
+      {
+        "id": "lazy-default",
+        "title": "Compare eager and lazy defaults",
+        "task": "Predict the call results and counter. Remove :mode from settings and compare when each fallback is evaluated.",
+        "code": "settings = { mode: \"safe\" }\ncalls = 0\np settings.fetch(:mode, calls += 1)\np calls\np settings.fetch(:mode) { calls += 1 }\np calls",
+        "output": "\"safe\"\n1\n\"safe\"\n1",
+        "answer": "The default argument increments calls before fetch even though mode exists. The block is skipped for an existing key. Removing the key makes each fallback supply a result, but their evaluation still occurs at different times."
+      },
+      {
+        "id": "required-key",
+        "title": "Make a missing required key visible",
+        "task": "Predict the fallback. Remove the block to observe KeyError, then add mode: nil and compare a present nil with an absent key.",
+        "code": "settings = {}\np settings.fetch(:mode) { \"safe\" }\np settings.key?(:mode)",
+        "output": "\"safe\"\nfalse",
+        "answer": "The fallback supplies a value without inserting the key. With no fallback the absent required key raises KeyError. A present mode key containing nil instead returns nil and does not invoke the fallback."
+      }
+    ],
+    "pitfall": "fetch checks key presence, not truthiness, and its default does not store the missing key. An eager argument and lazy block are not interchangeable when evaluation has effects.",
+    "refs": ["Hash#fetch", "Hash"],
+    "remaining": ""
+  },
+  {
+    "slug": "hash-defaults",
+    "title": "Choose whether a Hash default is shared or stored",
+    "chapter": "Transform, Search and Summarize Data",
+    "goal": "Predict default-object sharing and explicitly store per-key values when using a default block.",
+    "paragraphs": [
+      "Hash.new(default) creates a Hash whose [] lookup returns the same default object for an absent key. That lookup does not insert the key. A mutable default such as [] can therefore accumulate changes visible through other missing keys without any of them being stored.",
+      "Hash.new { |hash, key| ... } computes a value for a missing-key lookup. Store it explicitly with hash[key] = [] when each key should acquire its own array. Merely returning a fresh array does not make the Hash remember it. fetch has its own missing-key policy and does not use this [] default."
+    ],
+    "code": "buckets = Hash.new([])\nbuckets[:first].push(\"map\")\np buckets[:second]\np buckets.key?(:first)",
+    "output": "[\"map\"]\nfalse",
+    "experiments": [
+      {
+        "id": "per-key",
+        "title": "Create and store an independent collection per key",
+        "task": "Predict both buckets and key presence. Remove hash[key] = from the default block and compare the next lookup after push.",
+        "code": "buckets = Hash.new { |hash, key| hash[key] = [] }\nbuckets[:first].push(\"map\")\np buckets[:first]\np buckets[:second]\np buckets.key?(:first)",
+        "output": "[\"map\"]\n[]\ntrue",
+        "answer": "The assignment stores a distinct array under each missing key. Returning [] without storing it creates temporary arrays instead, so the pushed entry is lost on the next lookup and first remains absent."
+      },
+      {
+        "id": "lookup-policy",
+        "title": "Keep fetch separate from the Hash's default",
+        "task": "Predict both lookup values and key presence. Change the Hash default and the fetch default independently.",
+        "code": "settings = Hash.new(\"unknown\")\np settings[:mode]\np settings.fetch(:mode, \"safe\")\np settings.key?(:mode)",
+        "output": "\"unknown\"\n\"safe\"\nfalse",
+        "answer": "[] uses the Hash's configured default. fetch uses the explicit fallback passed to that call instead. Neither of these reads inserts mode."
+      }
+    ],
+    "pitfall": "A default value is not automatically a stored entry, and Hash.new([]) does not give every missing key its own array.",
+    "refs": ["Hash"],
+    "remaining": ""
+  },
+  {
+    "slug": "hash-iteration",
+    "title": "Traverse keys, values or key-value pairs",
+    "chapter": "Transform, Search and Summarize Data",
+    "goal": "Choose a Hash traversal shape and distinguish returned key/value arrays from the Hash itself.",
+    "paragraphs": [
+      "Hash#each supplies key-value pairs in insertion order. Two block parameters unpack each pair, while one parameter can receive the pair array. each_key and each_value supply just the requested side. These are not the same interface as an Array yielding one stored entry.",
+      "keys and values return Arrays. Adding a slot to the returned keys array does not add an entry to the Hash. The objects in returned arrays are not a promise of deep copies, so keep container replacement separate from mutations to shared entries."
+    ],
+    "code": "counts = { \"map\" => 2, \"pen\" => 1 }\ncounts.each do |name, count|\n  puts \"#{name}: #{count}\"\nend",
+    "output": "map: 2\npen: 1",
+    "experiments": [
+      {
+        "id": "pair-shape",
+        "title": "Receive the pair rather than unpack it",
+        "task": "Predict each block argument. Replace |pair| with |name, count| and print those two values separately.",
+        "code": "counts = { \"map\" => 2, \"pen\" => 1 }\ncounts.each { |pair| p pair }",
+        "output": "[\"map\", 2]\n[\"pen\", 1]",
+        "answer": "A single parameter receives the key-value pair array. Two parameters unpack its entries; the Hash is not yielding only its values."
+      },
+      {
+        "id": "sides",
+        "title": "Choose one side without changing the original keys",
+        "task": "Predict the keys and values. Add another key to names, then add an actual entry to counts and compare the two collections.",
+        "code": "counts = { \"map\" => 2, \"pen\" => 1 }\nnames = counts.keys\nnames.push(\"ticket\")\np counts.keys\ncounts.each_value { |count| puts count }\ncounts.each_key { |name| puts name }",
+        "output": "[\"map\", \"pen\"]\n2\n1\nmap\npen",
+        "answer": "keys returns a separate outer Array, so pushing a name there does not add a Hash entry. each_value and each_key expose the corresponding entries of the unchanged Hash."
+      }
+    ],
+    "pitfall": "Hash pairs, keys and values have different traversal shapes. A derived keys or values array is not a live editable view of the Hash's slots.",
+    "refs": [
+      "Hash#each",
+      "Hash#each_key",
+      "Hash#each_value",
+      "Hash#keys",
+      "Hash#values"
+    ],
+    "remaining": ""
+  },
+  {
+    "slug": "enumerator-basics",
+    "title": "Keep a traversal before supplying its block",
+    "chapter": "Transform, Search and Summarize Data",
+    "goal": "Use an Enumerator returned by a blockless call and distinguish it from a materialized Array.",
+    "paragraphs": [
+      "Many collection methods return an Enumerator when called without a block. values.each records a traversal rather than immediately running an attached action. Supply a block later with each, or collect its yielded entries into an Array with to_a.",
+      "An Enumerator retains the operation that created it, not just a promise to return the original collection. For example, an Enumerator obtained from map can receive the transformation block later. Check the originating method's return contract rather than treating every Enumerator as an Array copy."
+    ],
+    "code": "values = [2, 4]\ntraversal = values.each\np traversal.to_a\ntraversal.each { |value| puts value * 3 }",
+    "output": "[2, 4]\n6\n12",
+    "experiments": [
+      {
+        "id": "deferred-map",
+        "title": "Supply a transformation block later",
+        "task": "Predict the returned array. Change map to each and compare what the originating method returns after the same block runs.",
+        "code": "operation = [2, 4].map\nresult = operation.each { |value| value * 3 }\np result",
+        "output": "[6, 12]",
+        "answer": "The deferred map collects the transformation results. An each Enumerator instead invokes the block for effects and returns the original Array, so the same numeric expressions do not become a new mapped array."
+      },
+      {
+        "id": "source-changes",
+        "title": "Distinguish a traversal from an earlier snapshot",
+        "task": "Predict both arrays. Move values.push before snapshot = traversal.to_a and compare when the collection is materialized.",
+        "code": "values = [2]\ntraversal = values.each\nsnapshot = traversal.to_a\nvalues.push(4)\np snapshot\np traversal.to_a",
+        "output": "[2]\n[2, 4]",
+        "answer": "The first to_a materializes the entries at that time. The traversal still uses the source array, so a later traversal can observe its newly appended entry."
+      }
+    ],
+    "pitfall": "An Enumerator is not automatically a frozen snapshot or an Array. Its behavior depends on the source and method it wraps.",
+    "refs": ["Enumerator", "Array#each", "Enumerable#map"],
+    "remaining": ""
+  },
+  {
+    "slug": "indexed-enumeration",
+    "title": "Attach an index without maintaining a counter",
+    "chapter": "Transform, Search and Summarize Data",
+    "goal": "Use each_with_index and Enumerator#with_index while predicting index offsets and result shapes.",
+    "paragraphs": [
+      "each_with_index supplies the entry and its zero-based index to a block. It avoids updating an unrelated counter as part of the action. Enumerator#with_index can attach an index to an existing traversal and accept a starting offset.",
+      "Without a block, the indexed traversal can be converted with to_a into entry-index pairs. When chained to a map Enumerator and given a block, the indexed operation still participates in map's transformation result."
+    ],
+    "code": "names = [\"map\", \"pen\"]\nnames.each_with_index { |name, index| puts \"#{index}: #{name}\" }\np names.each.with_index(1).to_a",
+    "output": "0: map\n1: pen\n[[\"map\", 1], [\"pen\", 2]]",
+    "experiments": [
+      {
+        "id": "offset",
+        "title": "Choose a display offset without changing array indexing",
+        "task": "Predict the pairs. Change the offset to 10, then read names[0]. Does the traversal's offset renumber the array's own slots?",
+        "code": "names = [\"map\", \"pen\"]\np names.each.with_index(1).to_a\np names[0]",
+        "output": "[[\"map\", 1], [\"pen\", 2]]\n\"map\"",
+        "answer": "The offset changes the index values yielded by with_index, not the source array's indexing. names[0] still selects its first entry."
+      },
+      {
+        "id": "mapped-labels",
+        "title": "Use the index inside a deferred transformation",
+        "task": "Predict the labels. Change the starting index and prefix while keeping the source array unchanged.",
+        "code": "names = [\"map\", \"pen\"]\nlabels = names.map.with_index(1) { |name, index| \"#{index}. #{name}\" }\np labels\np names",
+        "output": "[\"1. map\", \"2. pen\"]\n[\"map\", \"pen\"]",
+        "answer": "The map Enumerator collects one label per entry while with_index supplies the extra argument. Changing the offset or label expression changes results, not the source slots."
+      }
+    ],
+    "pitfall": "An index offset is not a mutation of the collection. Also distinguish the pair arrays returned by to_a from the result collected by an originating map.",
+    "refs": ["Enumerable#each_with_index", "Enumerator#with_index"],
+    "remaining": ""
+  },
+  {
+    "slug": "collection-predicates",
+    "title": "Ask whether any, all, none or one entry qualifies",
+    "chapter": "Transform, Search and Summarize Data",
+    "goal": "Choose a collection predicate and predict empty-input and no-block truthiness behavior.",
+    "paragraphs": [
+      "any?, all?, none? and one? answer different questions about block results. They return booleans rather than the matching entries. Choose whether at least one, every, no, or exactly one entry must qualify instead of building an array just to inspect its size.",
+      "With no block, these forms test the entries' truthiness. For an empty collection, any? and one? are false, while all? and none? are true: there is no entry that disproves their requirements. This can matter when an empty input should be rejected separately."
+    ],
+    "code": "numbers = [0, 2]\np numbers.any? { |number| number > 0 }\np numbers.all? { |number| number > 0 }\np numbers.none? { |number| number > 0 }\np numbers.one? { |number| number > 0 }",
+    "output": "true\nfalse\nfalse\ntrue",
+    "experiments": [
+      {
+        "id": "empty",
+        "title": "Check the empty-input boundary explicitly",
+        "task": "Predict all four answers. Add one entry, then compare a predicate block that always returns false.",
+        "code": "values = []\np values.any?\np values.all?\np values.none?\np values.one?",
+        "output": "false\ntrue\ntrue\nfalse",
+        "answer": "An empty input has no qualifying entries, and also no counterexample to all? or none?. Adding an entry makes its truthiness or the supplied block determine the result instead."
+      },
+      {
+        "id": "truthiness",
+        "title": "Separate an entry's truthiness from a numeric test",
+        "task": "Predict the answers. Replace 0 with nil, then supply a block checking number > 0 on the original numeric input.",
+        "code": "values = [0]\np values.any?\np values.all?\np values.one?",
+        "output": "true\ntrue\ntrue",
+        "answer": "Zero is truthy in Ruby, so a single zero satisfies these no-block truthiness tests. A block testing positivity instead rejects zero; a nil entry is falsey without needing a block."
+      }
+    ],
+    "pitfall": "all? does not by itself reject an empty collection, and a no-block predicate tests truthiness rather than a domain rule such as positivity.",
+    "refs": ["Enumerable"],
+    "remaining": ""
+  },
+  {
+    "slug": "grouping-and-counting",
+    "title": "Group entries or count repeated categories",
+    "chapter": "Transform, Search and Summarize Data",
+    "goal": "Choose group_by when the entries are needed and tally when their frequencies are needed.",
+    "paragraphs": [
+      "group_by uses a block result as a category key and builds a Hash whose values are Arrays of original entries. This differs from select returning a single filtered array and from a numeric sum. Missing groups are ordinary absent Hash keys.",
+      "tally counts equal entries and returns a Hash of entry to count. To count computed categories, map to those categories first and then tally. Grouping retains the entries; counting retains frequencies. Neither operation promises a deeply copied set of objects."
+    ],
+    "code": "words = %w[map pen box ticket]\ngroups = words.group_by { |word| word.length }\np groups[3]\np groups[6]\ncounts = words.map { |word| word.length }.tally\np counts[3]\np counts[6]",
+    "output": "[\"map\", \"pen\", \"box\"]\n[\"ticket\"]\n3\n1",
+    "experiments": [
+      {
+        "id": "missing-group",
+        "title": "Handle a category that did not occur",
+        "task": "Predict both lookups. Add a four-letter word, then use fetch with an explicit fallback for a category that remains absent.",
+        "code": "words = %w[map pen]\ngroups = words.group_by { |word| word.length }\np groups[3]\np groups[4]",
+        "output": "[\"map\", \"pen\"]\nnil",
+        "answer": "The existing category holds its member array. A category with no entries is absent, so [] returns nil; adding a suitable word creates that group. An explicit fetch fallback can choose a different missing-category policy."
+      },
+      {
+        "id": "frequency",
+        "title": "Count values rather than retain every occurrence",
+        "task": "Predict the counts. Change one occurrence from map to pen and compare. Would replacing tally with group_by { |word| word } preserve the result's value type?",
+        "code": "words = %w[map map pen]\ncounts = words.tally\np counts[\"map\"]\np counts[\"pen\"]",
+        "output": "2\n1",
+        "answer": "tally stores integer frequencies. Grouping by the same word would store arrays of occurrences instead, so the two result shapes are not interchangeable."
+      }
+    ],
+    "pitfall": "A group's value is an Array, while a tally value is a count. Do not treat an absent category's nil as an empty group unless you deliberately supply that fallback.",
+    "refs": ["Enumerable#group_by", "Enumerable#tally", "Hash#fetch"],
+    "remaining": ""
+  },
+  {
+    "slug": "text-transformations",
+    "title": "Split, join and replace text with deliberate mutation rules",
+    "chapter": "Transform, Search and Summarize Data",
+    "goal": "Choose String operations by their returned structure, replacement behavior and effect on the original string.",
+    "paragraphs": [
+      "split turns text into an Array of parts, while join builds text from an Array. Default whitespace splitting and an explicit separator describe different boundaries. sub replaces the first match; gsub replaces every nonoverlapping match and can use a block to compute replacements.",
+      "The non-bang sub and gsub return a string without changing the original. gsub! performs replacements on its receiver and returns nil when no match exists. A matching replacement returns the receiver even if it replaces text with identical text. Compare match presence, returned identity and retained contents separately."
+    ],
+    "code": "text = \" map  pen \"\np text.split\nputs text.split.join(\",\")\nputs text.gsub(/p/, \"P\")\np text",
+    "output": "[\"map\", \"pen\"]\nmap,pen\n maP  Pen \n\" map  pen \"",
+    "experiments": [
+      {
+        "id": "separator",
+        "title": "Choose the boundary rather than assuming whitespace splitting",
+        "task": "Predict the parts. Change split(\",\") to split, then join the explicit parts with a hyphen.",
+        "code": "text = \"map,pen,ticket\"\np text.split(\",\")\np text.split",
+        "output": "[\"map\", \"pen\", \"ticket\"]\n[\"map,pen,ticket\"]",
+        "answer": "The explicit comma separates the three fields. The default whitespace rule finds no whitespace in this input, so it leaves one part. Joining the explicit parts uses the newly chosen output separator."
+      },
+      {
+        "id": "replacement-block",
+        "title": "Replace one match or calculate every replacement",
+        "task": "Predict both results. Change sub to gsub and then change the block to return a different replacement string.",
+        "code": "text = \"map map\"\nputs text.sub(/map/, \"box\")\nputs text.gsub(/map/) { |match| match.upcase }\nputs text",
+        "output": "box map\nMAP MAP\nmap map",
+        "answer": "sub replaces only the first match; gsub invokes its block for both matches. Both calls here leave the original text unchanged."
+      },
+      {
+        "id": "bang-result",
+        "title": "Distinguish no match from an identical-text replacement",
+        "task": "Predict all four outputs. Change the second replacement string from map to box and compare the return's identity with the receiver's contents.",
+        "code": "text = \"map\"\np text.gsub!(/absent/, \"box\")\np text\nresult = text.gsub!(/map/, \"map\")\np result.equal?(text)\np text",
+        "output": "nil\n\"map\"\ntrue\n\"map\"",
+        "answer": "No match returns nil. A matching replacement returns the same receiver even when its text remains identical. Changing the replacement to box changes the final contents but preserves that returned identity. An unchanged final string alone cannot tell you which return contract applied."
+      }
+    ],
+    "pitfall": "A method's return and its receiver are separate observations. Nonmutating replacements, in-place replacements and a no-match bang result have different contracts.",
+    "refs": ["String#split", "String#sub", "String", "Array#join"],
+    "remaining": ""
+  },
+  {
+    "slug": "redo-iterations",
+    "title": "Repeat the current iteration without advancing",
+    "chapter": "Transform, Search and Summarize Data",
+    "goal": "Distinguish redo from next and keep an explicit exit when repeating work on the same entry.",
+    "paragraphs": [
+      "redo restarts the current iteration's body without advancing the iterator. next ends the current invocation and moves on. In a while loop, redo also restarts the body without first checking the condition again.",
+      "Use a state change that makes the retry bounded. Repeating the same entry without changing the relevant state can run forever; redo does not provide a retry limit or automatically undo effects already performed."
+    ],
+    "code": "attempt = 0\nrepeated = false\n[1, 2].each do |number|\n  attempt += 1\n  puts \"#{number}:#{attempt}\"\n  if number == 1 && !repeated\n    repeated = true\n    redo\n  end\nend",
+    "output": "1:1\n1:2\n2:3",
+    "experiments": [
+      {
+        "id": "next",
+        "title": "Advance instead of repeating the same entry",
+        "task": "Predict the entries and attempt count. Replace next with redo, retaining the one-time guard.",
+        "code": "attempt = 0\nrepeated = false\n[1, 2].each do |number|\n  attempt += 1\n  puts \"#{number}:#{attempt}\"\n  if number == 1 && !repeated\n    repeated = true\n    next\n  end\nend",
+        "output": "1:1\n2:2",
+        "answer": "next advances after the first entry, so there are only two invocations. redo runs the first body again before moving to 2; the guard prevents unbounded repetition."
+      },
+      {
+        "id": "while-body",
+        "title": "Restart a while body before its next condition check",
+        "task": "Predict the printed values. Move the counter increment before redo while keeping the guard one-time, then trace the restart point.",
+        "code": "count = 0\nrepeat = true\nwhile count < 2\n  puts count\n  if repeat\n    repeat = false\n    redo\n  end\n  count += 1\nend",
+        "output": "0\n0\n1",
+        "answer": "redo repeats the body before the normal increment and condition check. Changing where progress occurs changes which value is observed when the body restarts."
+      }
+    ],
+    "pitfall": "redo neither advances to another entry nor rolls back earlier side effects. Always make its repetition and exit conditions explicit.",
+    "refs": ["Control Expressions"],
+    "remaining": ""
+  },
+  {
+    "slug": "post-test-loops",
+    "title": "Distinguish a trailing condition from a post-test body",
+    "chapter": "Transform, Search and Summarize Data",
+    "goal": "Predict whether the body runs at least once for Ruby's modifier while/until forms.",
+    "paragraphs": [
+      "An ordinary expression with trailing while checks before repeating it. The special begin ... end while condition form instead runs the grouped body before checking the condition. It resembles a post-test loop in other languages, but not every trailing while has this behavior.",
+      "The corresponding begin ... end until form also runs the body first, then repeats until the condition is truthy. Here lowercase begin groups the body; it is not the uppercase BEGIN startup hook."
+    ],
+    "code": "count = 5\nbegin\n  puts count\n  count += 1\nend while count < 3\np count",
+    "output": "5\n6",
+    "experiments": [
+      {
+        "id": "ordinary-modifier",
+        "title": "Compare a modifier that checks before running",
+        "task": "Predict both results. Replace the ordinary modifier with a begin/end grouping and compare the initially false condition.",
+        "code": "count = 5\ncount += 1 while count < 3\np count\nbegin\n  count += 1\nend while count < 3\np count",
+        "output": "5\n6",
+        "answer": "The ordinary modifier does not execute its expression when the condition starts false. The grouped begin/end form executes once before checking."
+      },
+      {
+        "id": "until",
+        "title": "Run once even when until's condition is already satisfied",
+        "task": "Predict the final count. Change the starting count to zero and compare how many increments occur.",
+        "code": "count = 5\nbegin\n  count += 1\nend until count >= 2\np count",
+        "output": "6",
+        "answer": "The body executes before the first until test, so starting from 5 still increments once. Starting from zero repeats until the count reaches 2."
+      }
+    ],
+    "pitfall": "Do not generalize 'condition written last' to 'body always runs once'. Ruby treats the grouped begin/end modifier form specially.",
+    "refs": ["Control Expressions"],
+    "remaining": ""
+  },
+  {
+    "slug": "flip-flop-conditions",
+    "title": "Select a span with a stateful condition",
+    "chapter": "Transform, Search and Summarize Data",
+    "goal": "Distinguish a flip-flop condition from an ordinary Range value and predict its activation and reset points.",
+    "paragraphs": [
+      "In a conditional position, two conditions separated by .. can form a flip-flop: it becomes active when the first condition succeeds, stays active across iterations and switches off when the second succeeds. The boundary iterations are included. This is stateful selection, not constructing a Range of booleans.",
+      "With .. the off condition is tested even on the activation iteration. With ... it is deferred until a later iteration. An ordinary Range object used elsewhere does not carry this same conditional state. The examples keep the two conditional forms separate so each has its own state."
+    ],
+    "code": "selected = []\n(1..5).each do |number|\n  if (number == 2)..(number == 4)\n    selected.push(number)\n  end\nend\np selected",
+    "output": "[2, 3, 4]",
+    "experiments": [
+      {
+        "id": "boundary-timing",
+        "title": "Compare same-iteration and later off checks",
+        "task": "Predict both selections. Change the off condition to number == 4 in both forms and compare again.",
+        "code": "inclusive = []\nexclusive = []\n(1..5).each do |number|\n  inclusive.push(number) if (number == 2)..(number == 2)\nend\n(1..5).each do |number|\n  exclusive.push(number) if (number == 2)...(number == 2)\nend\np inclusive\np exclusive",
+        "output": "[2]\n[2, 3, 4, 5]",
+        "answer": "The inclusive form activates and deactivates at 2 in the same iteration. The exclusive form delays its off test, and the later input never equals 2 again. With off at 4, both forms can deactivate there."
+      },
+      {
+        "id": "regions",
+        "title": "Activate again after a completed span",
+        "task": "Predict which tokens remain. Remove the first stop marker and compare where the active span finally ends.",
+        "code": "selected = []\n%w[start A stop B start C stop].each do |token|\n  if (token == \"start\")..(token == \"stop\")\n    selected.push(token)\n  end\nend\np selected",
+        "output": "[\"start\", \"A\", \"stop\", \"start\", \"C\", \"stop\"]",
+        "answer": "The condition resets after each stop and can activate at another start. Without the first stop it remains active through B until the later stop condition succeeds."
+      }
+    ],
+    "pitfall": "A flip-flop's result depends on earlier evaluations at that conditional site. Do not read it as a stateless Range membership test or exchange the two boundary-timing forms blindly.",
+    "refs": ["Control Expressions"],
+    "remaining": ""
+  },
+  {
+    "slug": "accessor-methods",
+    "title": "Generate readers and writers without changing their contracts",
+    "chapter": "Build Objects with Clear Interfaces",
+    "goal": "Relate attr_reader, attr_writer and attr_accessor to ordinary methods and distinguish read-only access from immutable contents.",
+    "paragraphs": [
+      "attr_reader generates a reader for the named instance variable; attr_writer generates its setter, and attr_accessor generates both. They are class-body method calls that define ordinary instance methods, not a different storage kind. Compare them with the hand-written readers and setters already introduced.",
+      "A reader-only interface prevents assignment through a missing setter, not mutation of an object returned by the reader. Decide whether to expose a shared mutable value, an immutable value or a copy rather than assuming attr_reader freezes anything."
+    ],
+    "code": "class Parcel\n  attr_accessor :label\n  def initialize(label)\n    @label = label\n  end\nend\nparcel = Parcel.new(\"map\")\nputs parcel.label\nparcel.label = \"ticket\"\nputs parcel.label",
+    "output": "map\nticket",
+    "experiments": [
+      {
+        "id": "writer",
+        "title": "Offer assignment without a matching reader",
+        "task": "Predict the capability checks and summary. Change attr_writer to attr_accessor and compare the offered method names.",
+        "code": "class Parcel\n  attr_writer :label\n  def summary\n    @label\n  end\nend\nparcel = Parcel.new\nparcel.label = \"map\"\np parcel.respond_to?(:label)\np parcel.respond_to?(:label=)\nputs parcel.summary",
+        "output": "false\ntrue\nmap",
+        "answer": "The writer defines label= but not label. summary is a separate public reader chosen by this class. attr_accessor additionally offers the ordinary label reader."
+      },
+      {
+        "id": "mutable-reader",
+        "title": "Observe a change through a read-only property",
+        "task": "Predict the array and setter check. Freeze @items in initialize and try push again. Which operation did the reader-only declaration actually prevent?",
+        "code": "class Box\n  attr_reader :items\n  def initialize\n    @items = []\n  end\nend\nbox = Box.new\nbox.items.push(\"map\")\np box.items\np box.respond_to?(:items=)",
+        "output": "[\"map\"]\nfalse",
+        "answer": "The returned Array is mutable even though items= was not generated. Freezing the array prevents its push operation; attr_reader alone only controls which accessor methods exist."
+      }
+    ],
+    "pitfall": "Accessor macros define methods, not deep immutability or automatic validation. Add an explicit setter when updates need domain rules.",
+    "refs": [
+      "Module#attr_reader",
+      "Module#attr_writer",
+      "Module#attr_accessor",
+      "Methods"
+    ],
+    "remaining": ""
+  },
+  {
+    "slug": "module-extension",
+    "title": "Apply module behavior to instances or to one object",
+    "chapter": "Share Behavior and Organize Names",
+    "goal": "Distinguish include's instance-method role from extend's effect on a particular receiver.",
+    "paragraphs": [
+      "include makes a module's instance methods available through an including class's instances. extend adds that behavior to the particular object receiving extend. A class is also an object, so extend inside a class body can provide methods called on the class itself.",
+      "Extending one ordinary object does not change every object of its class. This uses the singleton-method side of the object model rather than creating another superclass or including the module into the entire class."
+    ],
+    "code": "module Named\n  def label\n    \"named\"\n  end\nend\nclass Parcel\n  include Named\nend\nobject = Object.new\nobject.extend(Named)\nputs Parcel.new.label\nputs object.label\np Parcel.respond_to?(:label)",
+    "output": "named\nnamed\nfalse",
+    "experiments": [
+      {
+        "id": "class-object",
+        "title": "Extend the class object instead of its instances",
+        "task": "Predict both checks. Replace extend with include and compare which receiver now offers label.",
+        "code": "module Named\n  def label\n    \"named\"\n  end\nend\nclass Parcel\n  extend Named\nend\np Parcel.respond_to?(:label)\np Parcel.new.respond_to?(:label)",
+        "output": "true\nfalse",
+        "answer": "extend targets the Parcel class object. include instead contributes instance methods, reversing which kind of receiver offers label in this example."
+      },
+      {
+        "id": "one-object",
+        "title": "Extend one receiver without changing a sibling",
+        "task": "Predict both checks. Extend second too, then create a third Object and compare its interface.",
+        "code": "module Named\n  def label\n    \"named\"\n  end\nend\nfirst = Object.new\nsecond = Object.new\nfirst.extend(Named)\np first.respond_to?(:label)\np second.respond_to?(:label)",
+        "output": "true\nfalse",
+        "answer": "Only the explicitly extended receiver gains the module behavior. Another Object instance is unaffected until it is extended separately."
+      }
+    ],
+    "pitfall": "include and extend do not mean the same target. Identify whether the intended receiver is a class's instances, the class object itself or one ordinary object.",
+    "refs": ["Object#extend", "Modules and Classes"],
+    "remaining": ""
+  },
+  {
+    "slug": "exception-boundaries",
+    "title": "Choose the exception boundary you intend to catch",
+    "chapter": "Recover from Failures",
+    "goal": "Distinguish bare rescue's StandardError family from broader Exception subclasses and order handlers deliberately.",
+    "paragraphs": [
+      "A rescue clause without an exception class catches StandardError and its subclasses, not every Exception. ArgumentError belongs to that ordinary error family; errors such as NotImplementedError are outside it. Spell out the narrow class when recovery is specific to one operation.",
+      "Rescue clauses are tried in order. A broad earlier clause can consume a more specific error before a later clause sees it. Catching Exception can also catch failures intended to escape ordinary application recovery, so it is not a general-purpose fix for a missing rescue."
+    ],
+    "code": "begin\n  Integer(\"invalid\")\nrescue => error\n  puts error.class\nend",
+    "output": "ArgumentError",
+    "experiments": [
+      {
+        "id": "outside-standard-error",
+        "title": "Observe a failure outside the default family safely",
+        "task": "Predict which handler runs. Replace the inner bare rescue with rescue NotImplementedError and compare.",
+        "code": "begin\n  begin\n    raise NotImplementedError, \"unsupported\"\n  rescue\n    puts \"Default handler\"\n  end\nrescue NotImplementedError\n  puts \"Explicit outer handler\"\nend",
+        "output": "Explicit outer handler",
+        "answer": "NotImplementedError does not inherit from StandardError, so the default inner handler does not catch it. Naming that class explicitly in the inner handler handles it there instead."
+      },
+      {
+        "id": "handler-order",
+        "title": "Place a specific recovery before a broader one",
+        "task": "Predict the label. Move the ArgumentError clause before StandardError and compare the same failed conversion.",
+        "code": "begin\n  Integer(\"invalid\")\nrescue StandardError\n  puts \"Broad recovery\"\nrescue ArgumentError\n  puts \"Specific recovery\"\nend",
+        "output": "Broad recovery",
+        "answer": "The StandardError clause already matches ArgumentError and prevents the later handler from running. Reordering puts the specific policy first."
+      }
+    ],
+    "pitfall": "Bare rescue is not rescue Exception. Widening the caught family can hide failures your operation cannot meaningfully handle.",
+    "refs": ["Exceptions", "Exception", "StandardError"],
+    "remaining": ""
+  },
+  {
+    "slug": "array-patterns",
+    "title": "Match a positional shape without manual indexing",
+    "chapter": "Choose a Handler for Data",
+    "goal": "Use Array patterns, rest captures and a boolean in test while distinguishing exact shape from permissive matching.",
+    "paragraphs": [
+      "Array patterns match positional structure. A pattern such as [action, *counts] binds the first entry and captures the remaining entries as an Array. A fixed [first, second] pattern requires exactly two entries, unlike a Hash pattern that may allow extra keys.",
+      "case/in selects a branch and can bind matching values. The parenthesized expression (value in pattern) instead provides a boolean match test; it is not the same as an unhandled case/in that raises when no branch matches. When passing it to a method, keep that extra grouping, as in p((value in pattern)). Keep structure, value constraints and binding roles explicit."
+    ],
+    "code": "row = [\"ship\", 2, 4]\ncase row\nin [action, *counts]\n  puts action\n  p counts\nelse\n  puts \"Unrecognized\"\nend",
+    "output": "ship\n[2, 4]",
+    "experiments": [
+      {
+        "id": "exact-length",
+        "title": "Choose exact length or a captured remainder",
+        "task": "Predict both branches. Add *rest after second in the pattern and print the remainder for each input.",
+        "code": "[[1, 2], [1, 2, 3]].each do |row|\n  case row\n  in [first, second]\n    puts \"#{first}+#{second}\"\n  else\n    puts \"Different length\"\n  end\nend",
+        "output": "1+2\nDifferent length",
+        "answer": "The fixed pattern accepts only the two-entry input. A rest capture admits the longer shape and supplies its extra entries as an Array, empty for the first input."
+      },
+      {
+        "id": "boolean-test",
+        "title": "Ask for a match result rather than choosing a branch",
+        "task": "Predict both booleans. Replace the second string with an integer, then try an extra third entry.",
+        "code": "p(([1, 2] in [Integer, Integer]))\np(([1, \"two\"] in [Integer, Integer]))",
+        "output": "true\nfalse",
+        "answer": "The standalone in expression returns whether the exact two-integer pattern matches. Replacing the string with an integer makes the second test true; an extra entry fails this fixed-length shape."
+      }
+    ],
+    "pitfall": "Array rest captures and fixed lengths have different shape contracts. Do not transfer Hash's permissive extra-key behavior to fixed Array patterns.",
+    "refs": ["Pattern matching", "Array"],
+    "remaining": ""
+  },
+  {
     "slug": "special-forms",
     "title": "Preserve or disable a method name",
     "chapter": "Share Behavior and Organize Names",

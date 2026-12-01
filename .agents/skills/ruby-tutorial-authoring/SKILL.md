@@ -5,7 +5,7 @@ description: Create or revise Ruby tutorial lesson JSON, explanations, Examples 
 
 # Ruby tutorial authoring
 
-Use this skill for lesson creation and editing within established course goals. Respect the user's editing and publication scope. Do not publish, commit or push without authorization.
+Use this skill for lesson creation and editing within established course goals. Read the shared [editorial policy](../../../docs/tutorial-curriculum.md) and discover the current [inventory](../../../docs/tutorial-feature-inventory.md) before deciding how much of a feature is introduced. Respect the user's editing and publication scope. Do not publish, commit or push without authorization.
 
 ## Select and combine responsibilities
 
@@ -24,7 +24,7 @@ The repository copy of this skill is authoritative. Use structured lesson data a
 - **Build pages from approved lesson data:** read [page generation](references/page-generation.md). Run the existing `npm run build`; its Vite plugin deterministically renders the common React UI and bundles the application. Do not paraphrase, add claims, or independently author a second copy of the lesson during generation. If data is incomplete or incorrect, fix it in the first stage and regenerate.
 - **End-to-end lesson addition:** perform both stages and their separate checks. A request for data only does not require publishing pages; a request to regenerate pages does not authorize rewriting the curriculum.
 
-The handoff is the lesson JSON diff, affected versions and evidence from content evaluation. Generated HTML is a derived artifact. Data structure checks, teaching-quality review and rendered-page checks answer different questions; report which were actually performed.
+The handoff is the lesson JSON diff, affected versions and evidence from content evaluation. Update the author's inventory with bounded taught variants and verified fields, leaving unintroduced or unchecked differences visible; do not copy that accounting into learner strings. Generated HTML is a derived artifact. Data structure checks, teaching-quality review and rendered-page checks answer different questions; report which were actually performed.
 
 ## Establish current project facts
 
@@ -40,7 +40,7 @@ Use [placement criteria](../ruby-tutorial-curriculum/references/placement.md) fo
 
 ## Author or update content
 
-1. Identify the learner's immediate problem, why this feature is useful compared with the approach they already know, and the prerequisite lesson. Use the agreed chapter purpose and boundaries; explain secondary concepts only as needed rather than turning the lesson into a feature inventory. Keep the lesson language and voice consistent with neighboring lessons. Build a coherent progression: Example demonstrates the basic, representative form of the concept; Experiment lets the learner apply it by varying conditions or usage. A basic example need not be the shortest possible snippet. Let the learner discover results by running code; do not display expected results or answer disclosures. Retain output and answer data for author-side validation.
+1. Identify the learner's immediate problem, why this feature is useful compared with the approach they already know, and the prerequisite lesson. Use the agreed chapter purpose and boundaries; explain secondary concepts only as needed rather than turning the lesson into a feature inventory. For the target concept, compare other-language analogies, base versus shorthand semantics, and the applicable argument/block/return/mutation/absence/failure variants. Do not equate a method's appearance in code or one representative example with introducing its whole API family. When comparisons become too large, split outcomes rather than silently dropping included differences. Keep the lesson language and voice consistent with neighboring lessons. Build a coherent progression: Example demonstrates the basic, representative form of the concept; Experiment lets the learner apply it by varying conditions or usage. A basic example need not be the shortest possible snippet. Let the learner discover results by running code; do not display expected results or answer disclosures. Retain output and answer data for author-side validation.
 2. Verify version-sensitive statements against the official Ruby documentation and NEWS for each affected version. Check syntax and API introduction/behavior in the specific version's sources; section names and URLs can differ for older versions. Prefer linked primary sources. If a source cannot be checked, say so instead of presenting a guess as fact.
 3. Run examples in the actual bundled WASM runtime selected by the course version. Inspect its actual `RUBY_VERSION`; a minor label or npm wrapper version does not establish the bundled patch release. Capture the real output and make the expected output match exactly. Run the same code on each version variant it claims to support.
 4. Discover the executable data contract and consumers using [data editing](references/data-contract.md). Do not copy the current field list or merge semantics into authoring policy. Keep syntax, core API and standard-library claims distinct.
