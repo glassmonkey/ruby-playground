@@ -38,6 +38,7 @@
     "Integer",
     "Kernel",
     "Module",
+    "Method",
     "NilClass",
     "Numeric",
     "Object",

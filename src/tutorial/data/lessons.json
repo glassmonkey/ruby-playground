@@ -2,7 +2,7 @@
   {
     "slug": "output",
     "title": "Run Ruby and inspect values",
-    "chapter": "Running Ruby",
+    "chapter": "Run and Inspect Code",
     "goal": "Run a short Ruby program and choose how to display its values.",
     "paragraphs": [
       "A Ruby program evaluates code in order. A value can be a number such as 12 or text inside quotes such as \"Welcome\". An expression produces a value: 12 + 3 adds two numbers. Press Run to execute the code in the editor.",
@@ -30,17 +30,13 @@
       }
     ],
     "pitfall": "The editor runs the program; it does not automatically display every expression. Use puts or p when you want to see a value.",
-    "refs": [
-      "Kernel#puts",
-      "Kernel#p",
-      "Comments"
-    ],
+    "refs": ["Kernel#puts", "Kernel#p", "Comments"],
     "remaining": ""
   },
   {
     "slug": "variables",
     "title": "Name and reuse values",
-    "chapter": "Running Ruby",
+    "chapter": "Represent and Transform Values",
     "goal": "Assign values to local variables and reuse those names in a program.",
     "paragraphs": [
       "An assignment gives a value a name: destination = \"Harbor\" assigns the string to the local variable destination. Write the name later to use its current value. The = sign performs assignment.",
@@ -67,15 +63,13 @@
       }
     ],
     "pitfall": "Quotes create literal text: puts \"destination\" displays the word destination. Use puts destination to read the variable.",
-    "refs": [
-      "Assignment"
-    ],
+    "refs": ["Assignment"],
     "remaining": ""
   },
   {
     "slug": "values",
     "title": "Calculate with numbers",
-    "chapter": "Basic Data",
+    "chapter": "Represent and Transform Values",
     "goal": "Use integer and floating-point arithmetic to calculate quantities.",
     "paragraphs": [
       "Whole numbers such as 18 are Integers. Numbers written with a decimal point, such as 18.0, are Floats. Use + to add, - to subtract, * to multiply and / to divide. These operations produce values you can assign or display.",
@@ -102,18 +96,13 @@
       }
     ],
     "pitfall": "Writing a decimal point after a calculation cannot recover a fraction discarded by integer division. Use a Float operand in the division itself.",
-    "refs": [
-      "Literals",
-      "Integer",
-      "Float",
-      "Precedence"
-    ],
+    "refs": ["Literals", "Integer", "Float", "Precedence"],
     "remaining": ""
   },
   {
     "slug": "strings",
     "title": "Build and transform text",
-    "chapter": "Basic Data",
+    "chapter": "Represent and Transform Values",
     "goal": "Combine values into messages and apply simple string operations.",
     "paragraphs": [
       "A String holds text. Double-quoted strings support interpolation: #{name} inserts the current value of name, and #{count + 1} inserts the value of that expression. This lets one message combine words and calculated values.",
@@ -141,16 +130,13 @@
       }
     ],
     "pitfall": "A string and a number cannot be joined directly with + in these examples. Use interpolation, such as \"Time: #{minutes}\", to insert a number into text.",
-    "refs": [
-      "Literals",
-      "String"
-    ],
+    "refs": ["Literals", "String"],
     "remaining": ""
   },
   {
     "slug": "booleans",
     "title": "Represent yes, no and absence",
-    "chapter": "Basic Data",
+    "chapter": "Represent and Transform Values",
     "goal": "Read boolean results and distinguish false values from absent values.",
     "paragraphs": [
       "The values true and false represent yes-or-no results. A comparison such as tickets == 0 tests equality; tickets > 0 tests whether tickets is greater than zero. Each comparison produces a boolean that you can display with p.",
@@ -191,7 +177,7 @@
   {
     "slug": "symbols",
     "title": "Use symbols as labels",
-    "chapter": "Basic Data",
+    "chapter": "Represent and Transform Values",
     "goal": "Represent a named state with a symbol and compare it with other labels.",
     "paragraphs": [
       "A Symbol is a value used as a named label. Write a colon before a simple name, such as :waiting. A program can use a small vocabulary of symbols to describe states without treating those states as editable message text.",
@@ -219,17 +205,13 @@
       }
     ],
     "pitfall": "The colon belongs to symbol syntax. :boarding is a symbol, while \"boarding\" is a string; choose the kind of value the program expects.",
-    "refs": [
-      "Literals",
-      "Symbol",
-      "String"
-    ],
+    "refs": ["Literals", "Symbol", "String"],
     "remaining": ""
   },
   {
     "slug": "conditionals",
     "title": "Choose with conditions",
-    "chapter": "Decisions and Loops",
+    "chapter": "Choose and Repeat Actions",
     "goal": "Choose an action by comparing values with if, elsif and case.",
     "paragraphs": [
       "Comparisons such as ==, !=, < and >= produce true or false. Use if to run code when a condition is true, elsif to try another condition, and else for the remaining situation. Ruby checks these branches in order and runs only the first matching branch. For a single action, you can put the condition last: puts \"Ready\" if ready == true.",
@@ -257,16 +239,13 @@
       }
     ],
     "pitfall": "Put narrower conditions before broader ones: if the first test already matches, Ruby does not try a later elsif.",
-    "refs": [
-      "Control Expressions",
-      "Integer"
-    ],
+    "refs": ["Control Expressions", "Integer"],
     "remaining": ""
   },
   {
     "slug": "loops",
     "title": "Repeat with a condition",
-    "chapter": "Decisions and Loops",
+    "chapter": "Choose and Repeat Actions",
     "goal": "Repeat work with while and until, and control repetition with break and next.",
     "paragraphs": [
       "A while loop checks its condition before each repetition and runs its body while the condition is true. Update the value used by the condition so the loop can finish. An until loop instead repeats while its condition is false.",
@@ -301,15 +280,13 @@
       }
     ],
     "pitfall": "A condition that never changes can keep a loop running forever. Check the update path, including paths that reach next.",
-    "refs": [
-      "Control Expressions"
-    ],
+    "refs": ["Control Expressions"],
     "remaining": ""
   },
   {
     "slug": "collections",
     "title": "Store an ordered list",
-    "chapter": "Working with Collections",
+    "chapter": "Group and Find Data",
     "goal": "Create an array, read entries by position and update a list.",
     "paragraphs": [
       "An Array stores an ordered list of values. Write its entries between square brackets, separated by commas. An index is a position: index 0 selects the first entry, index 1 the second, and so on.",
@@ -345,16 +322,13 @@
       }
     ],
     "pitfall": "The last index of a nonempty array is length - 1, not length. Use -1 when you want its last entry.",
-    "refs": [
-      "Array",
-      "Kernel#p"
-    ],
+    "refs": ["Array", "Kernel#p"],
     "remaining": ""
   },
   {
     "slug": "hashes",
     "title": "Look up values by key",
-    "chapter": "Working with Collections",
+    "chapter": "Group and Find Data",
     "goal": "Store named values in a hash and look them up with the matching key.",
     "paragraphs": [
       "A Hash associates keys with values. A key identifies an entry without relying on its position. Write a hash between braces; in {name: \"Ari\"}, name: creates the Symbol key :name.",
@@ -390,16 +364,13 @@
       }
     ],
     "pitfall": "name: is a convenient way to write the Symbol key :name inside a hash. Read that entry with hash[:name], not hash[\"name\"].",
-    "refs": [
-      "Hash",
-      "Literals"
-    ],
+    "refs": ["Hash", "Literals"],
     "remaining": ""
   },
   {
     "slug": "ranges",
     "title": "Check a numeric interval",
-    "chapter": "Working with Collections",
+    "chapter": "Group and Find Data",
     "goal": "Describe numeric boundaries with ranges and test whether a value lies inside them.",
     "paragraphs": [
       "A Range describes values between two endpoints. In a bounded numeric range, .. includes the end and ... excludes it. Both forms include the beginning. Parentheses make a range clear when you call a method directly on it.",
@@ -426,16 +397,13 @@
       }
     ],
     "pitfall": "Count the dots carefully: ... excludes the end, while .. includes it. The beginning is included in both forms here.",
-    "refs": [
-      "Range",
-      "Literals"
-    ],
+    "refs": ["Range", "Literals"],
     "remaining": ""
   },
   {
     "slug": "methods",
     "title": "Name reusable work",
-    "chapter": "Methods and Blocks",
+    "chapter": "Reuse and Customize Operations",
     "goal": "Define a method with arguments and use its returned value.",
     "paragraphs": [
       "Define a method with def, a name, optional parameters in parentheses, a body and end. Calling the method runs the body. Arguments supplied at the call fill the corresponding parameters.",
@@ -471,16 +439,13 @@
       }
     ],
     "pitfall": "A puts call displays text but returns nil. Keep a calculation or value as the final expression when callers need to use its result.",
-    "refs": [
-      "Methods",
-      "Calling Methods"
-    ],
+    "refs": ["Methods", "Calling Methods"],
     "remaining": ""
   },
   {
     "slug": "blocks",
     "title": "Pass an action with a block",
-    "chapter": "Methods and Blocks",
+    "chapter": "Reuse and Customize Operations",
     "goal": "Attach a block to a method call and follow how yield runs it.",
     "paragraphs": [
       "A block is code attached to a method call, written with do ... end or braces. The method decides when to run that code. In a method definition, yield runs the attached block and then continues with the next expression.",
@@ -516,16 +481,95 @@
       }
     ],
     "pitfall": "Attaching a block does not run it by itself. The called method controls whether and how often it invokes the block.",
-    "refs": [
-      "Methods",
-      "Calling Methods"
+    "refs": ["Methods", "Calling Methods"],
+    "remaining": ""
+  },
+  {
+    "slug": "local-scope",
+    "title": "Follow local variables across scopes",
+    "chapter": "Limit the Reach of Changes",
+    "goal": "Predict which local variables a block or method can read and change.",
+    "paragraphs": [
+      "A block can read and update local variables already defined in its surrounding scope. A variable first assigned inside the block belongs to that block and is not available outside it. The defined?(name) expression reports whether a name is defined without trying to read an undefined name; p makes its string or nil result visible.",
+      "A block parameter such as |name| is local to the block. If an outer variable has the same name, the parameter shadows it rather than changing it. Use a different name when you want the distinction to be obvious.",
+      "A method defined with def has its own local-variable scope: it does not capture the caller's local variables. Pass the required values as arguments. A class or module body also starts a separate local-variable scope, and its locals do not become locals in its methods. This differs from a block, which can use surrounding locals. Local-variable scope and the receiving object, self, are separate ideas."
     ],
+    "code": "total = 0\n[3, 5].each do |amount|\n  total = total + amount\n  receipt = \"Added #{amount}\"\n  puts receipt\nend\np total\np defined?(receipt)",
+    "output": "Added 3\nAdded 5\n8\nnil",
+    "experiments": [
+      {
+        "id": "shadow",
+        "title": "Shadow a surrounding name",
+        "task": "Predict the value printed inside and outside the block. Rename the parameter to item and change the assignment to name = item.upcase. Which variable changes now?",
+        "code": "name = \"outside\"\n[\"parcel\"].each do |name|\n  name = name.upcase\n  puts name\nend\nputs name",
+        "output": "PARCEL\noutside",
+        "answer": "The parameter name initially shadows the outer name, so reassigning it leaves the outer variable unchanged. With parameter item and assignment name = item.upcase, the block updates the existing outer name, so the final line prints PARCEL."
+      },
+      {
+        "id": "method-boundary",
+        "title": "Pass data across a method boundary",
+        "task": "Predict both printed values. Change the method argument to 20, then change the outer fee. Which value does the method calculate with?",
+        "code": "fee = 3\ndef quote(fee)\n  fee = fee + 2\n  fee\nend\np quote(fee)\np fee",
+        "output": "5\n3",
+        "answer": "The method parameter is a separate local variable. Calling quote(20) returns 22 without changing the outer fee. Passing the outer fee again uses its current value; reassigning the parameter still does not reassign the caller's variable."
+      },
+      {
+        "id": "class-boundary",
+        "title": "Separate a class body's locals from its methods",
+        "task": "Predict which scopes define caption. Change the class body's caption and compare the outer value. Then pass caption as an argument to show instead of trying to capture it.",
+        "code": "caption = \"outer\"\nclass Parcel\n  p defined?(caption)\n  caption = \"class body\"\n  puts caption\n  def show\n    p defined?(caption)\n  end\nend\nputs caption\nParcel.new.show",
+        "output": "nil\nclass body\nouter\nnil",
+        "answer": "The class body has a separate local scope, and show has another. Neither captures the outer caption, and show does not capture the class body's caption. Defining show(caption) and calling Parcel.new.show(caption) explicitly passes the outer value across those boundaries."
+      }
+    ],
+    "pitfall": "A block can update an existing outer local; def does not capture it. Also distinguish reassigning a variable from mutating a shared object, which can be visible through other references.",
+    "refs": [
+      "Assignment",
+      "Calling Methods",
+      "Methods",
+      "Modules and Classes",
+      "Miscellaneous"
+    ],
+    "remaining": ""
+  },
+  {
+    "slug": "execution-hooks",
+    "title": "Distinguish block calls from BEGIN and END",
+    "chapter": "Understand Script Startup and Exit",
+    "goal": "Separate ordinary block invocation from script startup and process-exit hooks.",
+    "paragraphs": [
+      "An ordinary block runs when the receiving method invokes it, for example with yield. BEGIN { ... } is a special form that runs before the main body of the script being evaluated, even if it appears after ordinary statements. BEGIN must be at the top level and requires braces, not do ... end.",
+      "END { ... } registers a block for normal Ruby process exit; reaching the last line of an evaluated snippet is not the same as exiting that process. This playground evaluates snippets in a Worker and later terminates the Worker. Its END handlers are not run as they would be when a local Ruby script exits. The examples here demonstrate startup and ordinary block calls, not a simulated process exit.",
+      "To investigate END, save puts \"body\" followed by END { puts \"exit hook\" } in a local file and run it with ruby. Uppercase BEGIN and END are distinct from lowercase begin ... end, which groups expressions and can form an exception-handling region. None of these names changes how yield invokes an ordinary block."
+    ],
+    "code": "puts \"first body line\"\nBEGIN { puts \"startup\" }\nputs \"second body line\"",
+    "output": "startup\nfirst body line\nsecond body line",
+    "experiments": [
+      {
+        "id": "move-startup",
+        "title": "Move the startup hook",
+        "task": "Predict the order of the lines. Move BEGIN below both puts calls. Then replace BEGIN { puts \"startup\" } with an ordinary puts \"startup\" and compare the order.",
+        "code": "puts \"open\"\nBEGIN { puts \"startup\" }\nputs \"work\"",
+        "output": "startup\nopen\nwork",
+        "answer": "Moving BEGIN between top-level statements does not move its execution after those statements. Replacing it with an ordinary puts makes that output follow the normal statement order."
+      },
+      {
+        "id": "ordinary-block",
+        "title": "Choose when an ordinary block runs",
+        "task": "Predict the order. Move the perform call above puts \"body\", keeping the method definition first. Which output moves with the call, and which output remains first?",
+        "code": "def perform\n  puts \"before yield\"\n  yield\nend\nputs \"body\"\nBEGIN { puts \"startup\" }\nperform { puts \"action\" }",
+        "output": "startup\nbody\nbefore yield\naction",
+        "answer": "The action runs only when perform reaches yield. Moving the perform call moves before yield and action together, while startup still runs before the script body."
+      }
+    ],
+    "pitfall": "Do not use END as a cleanup mechanism in this browser playground. Worker termination is not normal Ruby process exit. Use a local Ruby process to study exit hooks.",
+    "refs": ["Miscellaneous", "Methods"],
     "remaining": ""
   },
   {
     "slug": "enumerable",
     "title": "Visit, transform and filter",
-    "chapter": "Using Collections",
+    "chapter": "Reuse and Customize Operations",
     "goal": "Use each, map and select with blocks to process an array.",
     "paragraphs": [
       "An array can pass its entries to a block in order. each is useful when you want an action for every entry, such as printing a label. The block parameter names the current entry.",
@@ -646,7 +690,7 @@
   {
     "slug": "classes",
     "title": "Create objects with classes",
-    "chapter": "Creating Objects",
+    "chapter": "Model State and Responsibilities",
     "goal": "Initialize instance state and expose behavior through methods.",
     "paragraphs": [
       "A class defines behavior for its instances. Counter.new creates an instance and calls initialize to set its starting state. An instance variable such as @value belongs to one object; separate instances can hold different values.",
@@ -673,17 +717,13 @@
       }
     ],
     "pitfall": "Local variables inside a method do not persist as instance state. Use an instance variable such as @value when later calls on that object need the value.",
-    "refs": [
-      "Modules and Classes",
-      "Class#new",
-      "Module#attr_reader"
-    ],
+    "refs": ["Modules and Classes", "Class#new", "Module#attr_reader"],
     "remaining": ""
   },
   {
     "slug": "inheritance",
     "title": "Specialize a class with inheritance",
-    "chapter": "Creating Objects",
+    "chapter": "Share and Extend Behavior",
     "goal": "Reuse a superclass and extend a method with super.",
     "paragraphs": [
       "A subclass inherits methods from its superclass. class UrgentNotice < Notice makes UrgentNotice a subclass of Notice. The subclass can use the inherited initialize method and define its own label method.",
@@ -710,16 +750,13 @@
       }
     ],
     "pitfall": "A bare super forwards every received argument. In PriorityNotice#initialize, use super(text) because Notice#initialize accepts one argument, not both text and priority.",
-    "refs": [
-      "Modules and Classes",
-      "Calling Methods"
-    ],
+    "refs": ["Modules and Classes", "Calling Methods"],
     "remaining": ""
   },
   {
     "slug": "modules",
     "title": "Share behavior with modules",
-    "chapter": "Creating Objects",
+    "chapter": "Share and Extend Behavior",
     "goal": "Share one set of instance methods across classes with include.",
     "paragraphs": [
       "A module can define methods for reuse. include makes its instance methods available to instances of the including class. Unlike a class, a module cannot create instances with new. A mixin is useful when several classes need behavior without sharing a superclass.",
@@ -728,9 +765,7 @@
     "code": "module Named\n  def label\n    \"item: #{name}\"\n  end\nend\nclass Product\n  include Named\n  def name\n    \"book\"\n  end\nend\nputs Product.new.label",
     "output": "item: book",
     "pitfall": "Included methods can depend on methods of their receiver. Those dependencies still need to be implemented by the class.",
-    "refs": [
-      "Modules and Classes"
-    ],
+    "refs": ["Modules and Classes"],
     "remaining": "extend, prepend, method lookup order and namespace resolution need dedicated examples.",
     "experiments": [
       {
@@ -752,9 +787,179 @@
     ]
   },
   {
+    "slug": "class-methods",
+    "title": "Distinguish instance and class methods",
+    "chapter": "Model State and Responsibilities",
+    "goal": "Choose the receiver for an instance method or a method called on a class.",
+    "paragraphs": [
+      "In a class body, def label defines an instance method, called on objects such as Ticket.new. By contrast, def self.label defines a method on the class object itself, called as Ticket.label. The two methods can have the same name because their receivers are different.",
+      "self is the current receiver. While the class body runs, self is Ticket; inside an instance method, self is the particular Ticket instance receiving the call. A class is itself an object: Ticket.class is Class. A class method is a singleton method of that class object, not an instance method automatically available on its instances.",
+      "If you know static methods from another language, a Ruby class method can serve a similar purpose, such as providing a named constructor. Ruby expresses it as a method on an object rather than with a static keyword. An unqualified new inside a class method is a call on self, so a named constructor can create an instance of its receiving class."
+    ],
+    "code": "class Ticket\n  def self.label\n    \"ticket class\"\n  end\n  def label\n    \"ticket instance\"\n  end\nend\nputs Ticket.label\nputs Ticket.new.label\np Ticket.class",
+    "output": "ticket class\nticket instance\nClass",
+    "experiments": [
+      {
+        "id": "self",
+        "title": "Find the current receiver",
+        "task": "Predict both comparisons. Change the instance method to self.class == Ticket, then run again. What is self on each side?",
+        "code": "class Ticket\n  def self.class_receiver?\n    self == Ticket\n  end\n  def class_receiver?\n    self == Ticket\n  end\nend\np Ticket.class_receiver?\np Ticket.new.class_receiver?",
+        "output": "true\nfalse",
+        "answer": "The class method receives the Ticket class object. The instance method receives a Ticket instance, whose class is Ticket but which is not itself Ticket. Comparing self.class to Ticket therefore makes the second comparison true."
+      },
+      {
+        "id": "factory",
+        "title": "Build an instance through a class method",
+        "task": "Predict the label. Add a second call to Ticket.from_code with another code and print that instance's label. Which methods run on Ticket and which run on each ticket?",
+        "code": "class Ticket\n  attr_reader :label\n  def initialize(label)\n    @label = label\n  end\n  def self.from_code(code)\n    new(\"Ticket: #{code.upcase}\")\n  end\nend\nticket = Ticket.from_code(\"a7\")\nputs ticket.label",
+        "output": "Ticket: A7",
+        "answer": "from_code runs on Ticket and calls new on that class. initialize sets state on the new instance, and label later reads that instance's state. Another call creates a separate instance."
+      }
+    ],
+    "pitfall": "Defining def self.label does not make ticket.label available. Decide whether the receiver should be the class object or one of its instances before choosing the definition.",
+    "refs": ["Methods", "Modules and Classes", "Class#new"],
+    "remaining": ""
+  },
+  {
+    "slug": "singleton-methods",
+    "title": "Give one object its own method",
+    "chapter": "Model State and Responsibilities",
+    "goal": "Define a singleton method and connect it to Ruby class methods.",
+    "paragraphs": [
+      "A singleton method belongs to one particular object rather than all instances of its class. With def first.label, only first gets that definition. A call on another instance still uses the instance method supplied by the class.",
+      "Ruby stores such methods in the object's singleton class, also called its eigenclass. class << first opens that singleton class so methods inside it apply to first. Inside an ordinary class body, class << self opens the class object's singleton class; def label there is another way to define a class method.",
+      "Singleton methods do not mean the Singleton design pattern. They do not restrict how many instances can exist. The question here is which particular object receives a method, not whether a class permits only one instance."
+    ],
+    "code": "class Parcel\n  def label\n    \"standard\"\n  end\nend\nfirst = Parcel.new\nsecond = Parcel.new\ndef first.label\n  \"priority\"\nend\nputs first.label\nputs second.label",
+    "output": "priority\nstandard",
+    "experiments": [
+      {
+        "id": "singleton-class",
+        "title": "Open one object's singleton class",
+        "task": "Predict which object responds to tracked?. Move the class << first definition to class << second and compare both checks.",
+        "code": "class Parcel\nend\nfirst = Parcel.new\nsecond = Parcel.new\nclass << first\n  def tracked?\n    true\n  end\nend\np first.respond_to?(:tracked?)\np second.respond_to?(:tracked?)",
+        "output": "true\nfalse",
+        "answer": "The definition belongs to first's singleton class, so only first responds to tracked?. Opening second's singleton class instead moves the method to second without changing Parcel's instance methods."
+      },
+      {
+        "id": "class-object",
+        "title": "Use the same mechanism on a class object",
+        "task": "Predict which receivers respond to channel. Rewrite class << self with def self.channel in the Parcel body and compare the behavior.",
+        "code": "class Parcel\n  class << self\n    def channel\n      \"ground\"\n    end\n  end\nend\nputs Parcel.channel\np Parcel.new.respond_to?(:channel)",
+        "output": "ground\nfalse",
+        "answer": "self in the Parcel body is the class object. Both definitions put channel on that object's singleton class. Neither defines an instance method on Parcel."
+      }
+    ],
+    "pitfall": "class << object changes where method definitions are installed; it does not create another ordinary class or enforce a single-instance design pattern.",
+    "refs": ["Methods", "Modules and Classes", "Object#singleton_class"],
+    "remaining": ""
+  },
+  {
+    "slug": "class-state",
+    "title": "Locate instance and class-side state",
+    "chapter": "Model State and Responsibilities",
+    "goal": "Predict which object owns an @variable and distinguish it from a shared @@variable.",
+    "paragraphs": [
+      "An instance variable belongs to the current object, self. That rule also applies when self is a class. The @count assigned in the Counter class body belongs to the Counter class object; @count assigned in initialize belongs to each new Counter instance. The same spelling does not make them the same storage.",
+      "class Child < Parent declares a subclass that inherits methods from Parent. Class methods can be inherited too, but the receiver of Child.label is Child. Reading @label there reads Child's own instance variable, not the superclass object's @label. An instance variable that has not been assigned reads as nil. Inheriting a method therefore does not copy class-side instance-variable values.",
+      "Ruby also has class variables written @@count. In the straightforward inheritance example below, a class variable is shared by the base class and its subclasses. It is not interchangeable with the per-object @count. Prefer state whose owner is explicit; do not translate a static field into @@ mechanically."
+    ],
+    "code": "class Counter\n  @count = 100\n  def self.count\n    @count\n  end\n  def initialize(count)\n    @count = count\n  end\n  def count\n    @count\n  end\nend\np Counter.count\np Counter.new(3).count\np Counter.new(8).count",
+    "output": "100\n3\n8",
+    "experiments": [
+      {
+        "id": "inherited-reader",
+        "title": "Inherit a reader, not its receiver's state",
+        "task": "Predict both labels. Add @label = \"child\" inside ExpressParcel's class body and compare. Which class object owns each value?",
+        "code": "class Parcel\n  @label = \"base\"\n  def self.label\n    @label\n  end\nend\nclass ExpressParcel < Parcel\nend\np Parcel.label\np ExpressParcel.label",
+        "output": "\"base\"\nnil",
+        "answer": "ExpressParcel inherits the class method, but it runs with self equal to ExpressParcel. Its @label is initially unset. Assigning @label in that class body supplies the child value without changing Parcel's value."
+      },
+      {
+        "id": "shared-class-variable",
+        "title": "Compare a shared class variable",
+        "task": "Predict all three counts. Add a call to OtherCounter.increment and check whether the base and sibling counts change too.",
+        "code": "class Counter\n  @@count = 0\n  def self.increment\n    @@count = @@count + 1\n  end\n  def self.count\n    @@count\n  end\nend\nclass SpecialCounter < Counter\nend\nclass OtherCounter < Counter\nend\nSpecialCounter.increment\np Counter.count\np SpecialCounter.count\np OtherCounter.count",
+        "output": "1\n1\n1",
+        "answer": "All three readers access the same class variable in this hierarchy. Incrementing through either subclass changes the shared value, unlike the separate class-side @label values in the previous experiment."
+      }
+    ],
+    "pitfall": "A class-side @variable belongs to one class object; @@variables can be shared across an inheritance hierarchy. Neither should be chosen solely because another language calls a field static.",
+    "refs": ["Assignment", "Modules and Classes"],
+    "remaining": ""
+  },
+  {
+    "slug": "indexed-access",
+    "title": "Make indexing and assignment call methods",
+    "chapter": "Design Object Interfaces",
+    "goal": "Implement [] and []= and recognize setter syntax as method calls.",
+    "paragraphs": [
+      "Indexing is not restricted to Array and Hash. cabinet[:top] calls cabinet.[](:top), and cabinet[:top] = \"map\" calls its []= method with the key and value. Defining those methods lets your object expose meaningful lookup and update operations.",
+      "A named setter works similarly: cabinet.label = \"Archive\" calls label=. When calling a setter on the current receiver from inside an instance method, write self.label = value; label = value alone assigns a local variable. attr_reader creates a reader, but it does not create a setter.",
+      "Assignment expressions have special return rules: cabinet.label = \"Archive\" evaluates to the assigned value, regardless of the setter method's final expression. Focus on the state the setter changes rather than treating assignment as an unrestricted ordinary call."
+    ],
+    "code": "class Cabinet\n  def initialize\n    @slots = {}\n  end\n  def [](key)\n    @slots[key]\n  end\n  def []=(key, value)\n    @slots[key] = value\n  end\nend\ncabinet = Cabinet.new\ncabinet[:top] = \"map\"\np cabinet[:top]\np cabinet.[](:top)",
+    "output": "\"map\"\n\"map\"",
+    "experiments": [
+      {
+        "id": "normalize",
+        "title": "Give indexed assignment behavior",
+        "task": "Predict the stored value. Remove upcase from []=, then add a second key and read both slots. Which part controls storage and which controls lookup?",
+        "code": "class Cabinet\n  def initialize\n    @slots = {}\n  end\n  def [](key)\n    @slots[key]\n  end\n  def []=(key, value)\n    @slots[key] = value.upcase\n  end\nend\ncabinet = Cabinet.new\ncabinet[:top] = \"map\"\np cabinet[:top]",
+        "output": "\"MAP\"",
+        "answer": "[]= transforms the value before storing it, while [] reads the stored value. Removing upcase stores the original lowercase text. Different keys select different slots in the internal Hash."
+      },
+      {
+        "id": "setter-receiver",
+        "title": "Distinguish a setter from a local assignment",
+        "task": "Predict the label after each rename. Replace label = text with self.label = text in rename_locally and compare.",
+        "code": "class Cabinet\n  attr_reader :label\n  def initialize\n    @label = \"Original\"\n  end\n  def label=(text)\n    @label = text.upcase\n  end\n  def rename_locally(text)\n    label = text\n  end\n  def rename(text)\n    self.label = text\n  end\nend\ncabinet = Cabinet.new\ncabinet.rename_locally(\"local\")\nputs cabinet.label\ncabinet.rename(\"archive\")\nputs cabinet.label",
+        "output": "Original\nARCHIVE",
+        "answer": "label = text creates a local variable and never calls the setter. self.label = text invokes label= on the cabinet, which stores uppercase text in @label."
+      }
+    ],
+    "pitfall": "obj[key] and obj.name = value work only when the receiver supplies the corresponding methods. Inside an instance method, an unqualified name = value is a local assignment, not a setter call.",
+    "refs": ["Methods", "Calling Methods", "Assignment"],
+    "remaining": ""
+  },
+  {
+    "slug": "method-lookup",
+    "title": "Trace include, prepend and super",
+    "chapter": "Share and Extend Behavior",
+    "goal": "Predict a method call's path through a class, a mixin and a superclass.",
+    "paragraphs": [
+      "For the ordinary instance-method calls here, Ruby searches prepended modules before the class, included modules after the class, then continues through the superclass chain. The first matching definition handles the call. A singleton method on the receiver can take precedence over these ordinary class instance methods.",
+      "super continues from the current method's position in the lookup chain. It does not necessarily call a method defined directly in the superclass: an included or prepended module can be next. Module#ancestors shows the ordinary ancestor chain; take(3) below displays its first three entries.",
+      "include adds a module behind the including class in that chain. prepend puts it ahead of the class, allowing the module to wrap the class's implementation with super. Refinements add lexical rules beyond the ordinary lookup demonstrated here."
+    ],
+    "code": "module Tagged\n  def label\n    \"tagged(#{super})\"\n  end\nend\nclass Parcel\n  def label\n    \"parcel\"\n  end\nend\nclass PriorityParcel < Parcel\n  include Tagged\n  def label\n    \"priority(#{super})\"\n  end\nend\nputs PriorityParcel.new.label\np PriorityParcel.ancestors.take(3)",
+    "output": "priority(tagged(parcel))\n[PriorityParcel, Tagged, Parcel]",
+    "experiments": [
+      {
+        "id": "prepend",
+        "title": "Move a wrapper before the class",
+        "task": "Predict the call order. Replace include Tagged with prepend Tagged and compare both the label and the ancestor list.",
+        "code": "module Tagged\n  def label\n    \"tagged(#{super})\"\n  end\nend\nclass Parcel\n  def label\n    \"parcel\"\n  end\nend\nclass PriorityParcel < Parcel\n  include Tagged\n  def label\n    \"priority(#{super})\"\n  end\nend\nputs PriorityParcel.new.label\np PriorityParcel.ancestors.take(3)",
+        "output": "priority(tagged(parcel))\n[PriorityParcel, Tagged, Parcel]",
+        "answer": "include puts Tagged after PriorityParcel. prepend moves Tagged before it, giving tagged(priority(parcel)) and [Tagged, PriorityParcel, Parcel]. Each super continues from the definition currently running."
+      },
+      {
+        "id": "stop-chain",
+        "title": "Stop or continue the lookup chain",
+        "task": "Predict whether the module's label contributes to the result. Change the class method body to \"local(#{super})\" and compare.",
+        "code": "module Named\n  def label\n    \"module\"\n  end\nend\nclass Parcel\n  include Named\n  def label\n    \"local\"\n  end\nend\nputs Parcel.new.label",
+        "output": "local",
+        "answer": "The class's label is found before the included module, and it initially returns without super. Adding super explicitly continues to Named#label and produces local(module)."
+      }
+    ],
+    "pitfall": "super means the next implementation in lookup order, not always a method defined in the superclass. include and prepend put the same module on different sides of the class.",
+    "refs": ["Calling Methods", "Module#ancestors", "Module#prepend"],
+    "remaining": ""
+  },
+  {
     "slug": "operator-methods",
     "title": "Define an operator for your objects",
-    "chapter": "Creating Objects",
+    "chapter": "Design Object Interfaces",
     "goal": "Implement + as a method that combines two instances.",
     "paragraphs": [
       "Many Ruby operators are methods. The expression left + right calls the + method on left and passes right as its argument, just like left.+(right). Defining def +(other) lets your class give that operator a useful meaning.",
@@ -781,16 +986,13 @@
       }
     ],
     "pitfall": "Not every operator is a redefinable method. Logical operators such as && and || have language-defined short-circuit behavior; defining + does not affect them.",
-    "refs": [
-      "Methods",
-      "Operators"
-    ],
+    "refs": ["Methods", "Operators"],
     "remaining": ""
   },
   {
     "slug": "exceptions",
     "title": "Handle an expected failure",
-    "chapter": "Handling Errors",
+    "chapter": "Recover from Failures",
     "goal": "Handle a specific exception and separate recovery from cleanup.",
     "paragraphs": [
       "An exception interrupts normal execution. A rescue clause handles matching exception classes so the program can respond to an expected failure. Integer(text) converts suitable text to an integer and raises ArgumentError when the text is invalid.",
@@ -825,16 +1027,13 @@
       }
     ],
     "pitfall": "Rescue only failures you can handle. A broad rescue can conceal unrelated programming errors and make a broken program appear to continue successfully.",
-    "refs": [
-      "Exceptions",
-      "Kernel"
-    ],
+    "refs": ["Exceptions", "Kernel"],
     "remaining": ""
   },
   {
     "slug": "pattern-matching",
     "title": "Match structured data",
-    "chapter": "Expressive Ruby",
+    "chapter": "Branch on Data Structure",
     "goal": "Select a branch using the shape and values of a Hash.",
     "paragraphs": [
       "Pattern matching examines a value’s structure. In a case/in expression, a hash pattern can require particular keys and bind values to local variables. This is useful when handling data with several possible shapes.",
@@ -844,9 +1043,7 @@
     "code": "user = { name: \"Ruby\", role: \"admin\" }\ncase user\nin { name:, role: \"admin\" }\n  puts \"Welcome, #{name}\"\nelse\n  puts \"Guest\"\nend",
     "output": "Welcome, Ruby",
     "pitfall": "A hash pattern can allow extra keys. Use an explicit restrictive pattern when extra keys must be rejected.",
-    "refs": [
-      "Pattern matching"
-    ],
+    "refs": ["Pattern matching"],
     "remaining": "Array/find patterns, pins, deconstruction and rightward assignment are outside this lesson.",
     "experiments": [
       {
@@ -878,7 +1075,7 @@
   {
     "slug": "callables",
     "title": "Store behavior with procs and lambdas",
-    "chapter": "Expressive Ruby",
+    "chapter": "Store and Compose Operations",
     "goal": "Save a block as a callable object and pass behavior to a method.",
     "paragraphs": [
       "A block can become a Proc object that you store in a variable and invoke with call. proc { |value| value * 2 } creates one; ->(value) { value * 2 } creates a lambda, which is also a Proc. Both can use local variables from the surrounding scope where they were created.",
@@ -913,15 +1110,169 @@
       }
     ],
     "pitfall": "A block passed directly to a method is not an ordinary positional argument. When the method expects a callable parameter such as rule, pass the Proc or lambda object explicitly.",
+    "refs": ["Proc"],
+    "remaining": ""
+  },
+  {
+    "slug": "block-conversion",
+    "title": "Convert between blocks and callable objects",
+    "chapter": "Store and Compose Operations",
+    "goal": "Reuse one action with methods that expect either a block or a callable argument.",
+    "paragraphs": [
+      "A method can capture its attached block with a final parameter such as &action. Inside the method, action is a Proc object and action.call(value) invokes it. This gives the method an object it can store or pass elsewhere instead of only invoking the block with yield.",
+      "At a call site, &action works in the opposite direction: it supplies a callable as the call's block argument. amounts.map(&rule) can therefore reuse a lambda that was saved earlier. Without &, map(rule) sends an ordinary positional argument instead of a block.",
+      "Keep the interface distinction explicit. A parameter named rule receives an ordinary argument; a parameter named &action captures the block argument. A call may have both ordinary arguments and one block. If no block is supplied, a named &action parameter receives nil."
+    ],
+    "code": "def announce(name, &action)\n  puts \"Before\"\n  action.call(name)\n  puts \"After\"\nend\nannounce(\"Ari\") { |name| puts \"Ready for #{name}\" }",
+    "output": "Before\nReady for Ari\nAfter",
+    "experiments": [
+      {
+        "id": "reuse-rule",
+        "title": "Reuse a saved action as a block",
+        "task": "Predict both arrays. Change rule to add 5 instead of doubling. Does either map need its own copy of the calculation?",
+        "code": "rule = ->(amount) { amount * 2 }\np [2, 4].map(&rule)\np [3, 5].map(&rule)",
+        "output": "[4, 8]\n[6, 10]",
+        "answer": "Both map calls use the same callable as their block. Changing the lambda changes both transformations without editing either map call."
+      },
+      {
+        "id": "forward",
+        "title": "Forward an action through a wrapper",
+        "task": "Predict the order of the lines. Add a second yield with another name inside deliver. Does the wrapper or the caller need another block?",
+        "code": "def deliver\n  yield \"Ari\"\nend\ndef with_logging(&action)\n  puts \"Starting\"\n  deliver(&action)\n  puts \"Finished\"\nend\nwith_logging { |name| puts \"Sent to #{name}\" }",
+        "output": "Starting\nSent to Ari\nFinished",
+        "answer": "with_logging captures the block as action and passes it as deliver's block with &action. Each yield in deliver invokes that same block; neither the wrapper nor the caller needs to duplicate it."
+      }
+    ],
+    "pitfall": "& is not part of the variable's name. It captures a block in a parameter list or supplies a block at a call site; passing action without & is an ordinary argument.",
+    "refs": ["Methods", "Calling Methods", "Proc"],
+    "remaining": ""
+  },
+  {
+    "slug": "method-objects",
+    "title": "Save and select existing methods",
+    "chapter": "Store and Compose Operations",
+    "goal": "Store an existing method as a value without losing its receiving object.",
+    "paragraphs": [
+      "Writing object.label calls a method immediately. Writing object.method(:label) retrieves a Method object instead. Save it in a variable and use call later. The Method keeps its bound receiver, so the instance's state remains available when the method runs.",
+      "A Hash can associate operation names with Method objects or lambdas. Looking up a name then calling the stored operation separates choosing behavior from executing it. This is useful when adding an operation should not require another branch in a conditional.",
+      "Method implements to_proc, so & can also supply it as a block argument. names.map(&formatter.method(:label)) invokes the formatter's method for every name. Reassigning the formatter variable later does not change the receiver already bound to a saved Method."
+    ],
+    "code": "class Formatter\n  def initialize(prefix)\n    @prefix = prefix\n  end\n  def label(name)\n    \"#{@prefix}: #{name}\"\n  end\nend\nformatter = Formatter.new(\"Ready\")\nrender = formatter.method(:label)\nputs render.call(\"parcel\")\np render.class",
+    "output": "Ready: parcel\nMethod",
+    "experiments": [
+      {
+        "id": "dispatch",
+        "title": "Select an operation from a Hash",
+        "task": "Predict both results. Add an operation named :double using a lambda and call it through the same operations lookup.",
+        "code": "def add_fee(amount)\n  amount + 3\nend\ndef discount(amount)\n  amount - 2\nend\noperations = { fee: method(:add_fee), sale: method(:discount) }\np operations[:fee].call(10)\np operations[:sale].call(10)",
+        "output": "13\n8",
+        "answer": "method(:add_fee) and method(:discount) retrieve methods on the current receiver without running them. Adding double: ->(amount) { amount * 2 } lets the same lookup-and-call structure run another operation."
+      },
+      {
+        "id": "bound-receiver",
+        "title": "Keep the original receiver",
+        "task": "Predict both arrays. Change the second Formatter's prefix and compare. Then save render after the reassignment instead of before it.",
+        "code": "class Formatter\n  def initialize(prefix)\n    @prefix = prefix\n  end\n  def label(name)\n    \"#{@prefix}: #{name}\"\n  end\nend\nformatter = Formatter.new(\"First\")\nrender = formatter.method(:label)\nformatter = Formatter.new(\"Second\")\np [\"box\", \"bag\"].map(&render)\np [\"box\", \"bag\"].map(&formatter.method(:label))",
+        "output": "[\"First: box\", \"First: bag\"]\n[\"Second: box\", \"Second: bag\"]",
+        "answer": "render remains bound to the first Formatter object even after the local variable points to a second object. Saving the Method after reassignment binds it to the second object instead."
+      }
+    ],
+    "pitfall": "method(:name) retrieves behavior; calling name runs it. A saved Method retains its receiver, not a live connection to the variable that originally referenced that receiver.",
     "refs": [
-      "Proc"
+      "Object#method",
+      "Method#call",
+      "Method#receiver",
+      "Method#to_proc"
+    ],
+    "remaining": ""
+  },
+  {
+    "slug": "closures",
+    "title": "Build operations that remember configuration",
+    "chapter": "Store and Compose Operations",
+    "goal": "Return a lambda that retains local configuration or independent state after its creating method finishes.",
+    "paragraphs": [
+      "A closure is a callable that retains access to its surrounding local variables. A method can return a lambda whose body uses a parameter or local variable from that method. The lambda can use that captured scope even after the method has returned.",
+      "A factory method creates a configured operation: fee_rule(3) returns a lambda using that particular fee. Each invocation of the factory creates a separate local scope. There is no need to put the configuration in a global variable or pass it again on every call.",
+      "Captured variables can also change. A returned counter lambda updates its captured count on every call. Assigning that lambda to another variable does not create another closure or copy its state; calling the factory again does. Use a lambda when return should leave only the callable, rather than trying to return from the creating method as an ordinary proc would."
+    ],
+    "code": "def fee_rule(fee)\n  ->(price) { price + fee }\nend\nstandard = fee_rule(3)\nexpress = fee_rule(8)\np standard.call(20)\np express.call(20)",
+    "output": "23\n28",
+    "experiments": [
+      {
+        "id": "independent-state",
+        "title": "Keep state for each generated operation",
+        "task": "Predict the sequence. Add a second call to second.call. Does it change the next value from first?",
+        "code": "def make_counter(start)\n  count = start\n  -> { count = count + 1 }\nend\nfirst = make_counter(0)\nsecond = make_counter(10)\np first.call\np first.call\np second.call\np first.call",
+        "output": "1\n2\n11\n3",
+        "answer": "Each factory invocation creates its own count variable. Calls on first share one captured count; calls on second share another. A second call on second advances only its own count."
+      },
+      {
+        "id": "shared-reference",
+        "title": "Distinguish another reference from another closure",
+        "task": "Predict both values. Replace same = first with same = make_counter and compare. Which version creates new state?",
+        "code": "def make_counter\n  count = 0\n  -> { count = count + 1 }\nend\nfirst = make_counter\nsame = first\np first.call\np same.call",
+        "output": "1\n2",
+        "answer": "same = first copies a reference to the existing lambda, so both calls update one count. Calling make_counter again creates a new closure with a separate count starting at zero."
+      },
+      {
+        "id": "lambda-return",
+        "title": "Return from a generated lambda",
+        "task": "Predict both calls. Change the return value for negative prices to nil and compare with the ordinary final expression.",
+        "code": "def fee_rule(fee)\n  ->(price) do\n    return \"Invalid price\" if price < 0\n    price + fee\n  end\nend\nrule = fee_rule(3)\np rule.call(-1)\np rule.call(10)",
+        "output": "\"Invalid price\"\n13",
+        "answer": "return leaves the lambda invocation even though fee_rule has already finished. Changing that branch to return nil changes only the negative-price result; valid prices still reach price + fee."
+      }
+    ],
+    "pitfall": "A closure keeps access to variables, not a frozen snapshot of their values. Copying a callable reference shares its captured state; call its factory again when you need independent state.",
+    "refs": ["Proc", "Assignment"],
+    "remaining": ""
+  },
+  {
+    "slug": "symbol-blocks",
+    "title": "Shorten a block that calls one method",
+    "chapter": "Store and Compose Operations",
+    "goal": "Choose between an explicit block and Symbol#to_proc when passing a simple operation.",
+    "paragraphs": [
+      "names.map { |name| name.upcase } sends upcase to each name. For this simple operation, names.map(&:upcase) expresses the same transformation. This is useful when the method name alone clearly communicates the operation.",
+      "The & at the call site converts its operand to a block argument, using to_proc when needed. Symbol#to_proc supplies a callable that sends the symbol's named method to its first argument, forwarding any remaining arguments. In these one-entry map and select examples, each yielded entry becomes the receiver of that method call.",
+      "This differs from formatter.method(:label): a Method object already has a bound receiver, while :upcase chooses the receiver from the values passed to its proc. When you need a fixed argument, multiple steps or a condition, write an explicit block instead of forcing the operation into shorthand."
+    ],
+    "code": "names = [\"Ari\", \"Bo\"]\np names.map { |name| name.upcase }\np names.map(&:upcase)",
+    "output": "[\"ARI\", \"BO\"]\n[\"ARI\", \"BO\"]",
+    "experiments": [
+      {
+        "id": "predicate",
+        "title": "Pass a predicate by name",
+        "task": "Predict which numbers remain. Replace &:positive? with &:zero?, then write the equivalent explicit block. positive? tests whether a number is greater than zero, while zero? tests whether it equals zero.",
+        "code": "numbers = [-2, 0, 3, 5]\np numbers.select(&:positive?)\np numbers.select { |number| number.positive? }",
+        "output": "[3, 5]\n[3, 5]",
+        "answer": "Both initial forms retain positive entries. Using &:zero? retains zero; its explicit counterpart is { |number| number.zero? }. The symbol names the method to call on each entry."
+      },
+      {
+        "id": "explicit-argument",
+        "title": "Keep an explicit block when passing an argument",
+        "task": "Predict the selected names. Change the prefix to \"A\", then make the comparison case-insensitive by calling upcase before start_with?. start_with? checks whether a string begins with its argument.",
+        "code": "names = [\"Ruby\", \"Ari\", \"ruby\"]\np names.select { |name| name.start_with?(\"R\") }",
+        "output": "[\"Ruby\"]",
+        "answer": "The block initially keeps Ruby. Prefix A keeps Ari. Using name.upcase.start_with?(\"R\") keeps Ruby and ruby. An explicit block expresses both the fixed argument and the extra transformation."
+      }
+    ],
+    "pitfall": "&:upcase is not a standalone function-call expression or a place to supply fixed arguments. It is a block argument at a method call. Use an explicit block when the operation needs more than the method name.",
+    "refs": [
+      "Calling Methods",
+      "Symbol#to_proc",
+      "Enumerable#map",
+      "Enumerable#select",
+      "String",
+      "Integer"
     ],
     "remaining": ""
   },
   {
     "slug": "refinements",
     "title": "Scope a method extension with refinements",
-    "chapter": "Supplementary Topics",
+    "chapter": "Limit the Reach of Changes",
     "goal": "Activate an extension in a lexical scope.",
     "paragraphs": [
       "Reopening a class changes methods for its users broadly. A refinement can limit where an extension is active. Define the extension inside refine, then activate the containing module with using.",
@@ -930,9 +1281,7 @@
     "code": "module ExcitedText\n  refine String do\n    def excited\n      self + \"!\"\n    end\n  end\nend\nusing ExcitedText\nputs \"Ruby\".excited",
     "output": "Ruby!",
     "pitfall": "using cannot be activated inside a method. Refinements are not a general global extension mechanism.",
-    "refs": [
-      "Refinements"
-    ],
+    "refs": ["Refinements", "Modules and Classes"],
     "remaining": "Refinement method lookup and interactions with inheritance and imports are not covered yet.",
     "experiments": [
       {
@@ -950,26 +1299,31 @@
         "code": "class Text\n  def label\n    \"plain\"\n  end\nend\nmodule DecoratedText\n  refine Text do\n    def label\n      \"decorated\"\n    end\n  end\nend\nclass PlainView\n  def show(text)\n    text.label\n  end\nend\nclass DecoratedView\n  using DecoratedText\n  def show(text)\n    text.label\n  end\nend\ntext = Text.new\nputs PlainView.new.show(text)\nputs DecoratedView.new.show(text)",
         "output": "plain\ndecorated",
         "answer": "Only the method defined in DecoratedView initially has the refinement active. The receiver is the same object in both calls. Activating the refinement before PlainView#show is defined changes that call too."
+      },
+      {
+        "id": "reopen",
+        "title": "Compare reopening with a scoped extension",
+        "task": "Predict all three lines. Change the reopened text body and create a third Label afterward. Does the change apply only to newly created instances?",
+        "code": "class Label\n  def text\n    \"plain\"\n  end\nend\nfirst = Label.new\nsecond = Label.new\nputs first.text\nclass Label\n  def text\n    \"reopened\"\n  end\nend\nputs first.text\nputs second.text",
+        "output": "plain\nreopened\nreopened",
+        "answer": "Reopening Label changes its instance method for later calls on both existing and new instances that use that method. It is not limited to the lexical activation scopes used by refinements. Changing the body affects all those calls, not just objects created afterward."
       }
     ]
   },
   {
     "slug": "special-forms",
-    "title": "Recognize alias, undef, BEGIN and END",
-    "chapter": "Supplementary Topics",
-    "goal": "Identify less common forms and their effect on execution.",
+    "title": "Preserve or disable a method name",
+    "chapter": "Share and Extend Behavior",
+    "goal": "Keep an existing implementation under another name or block a method in a subclass.",
     "paragraphs": [
       "alias introduces another name for an existing method at that point in the program. undef makes a method unavailable through that class. These forms affect an interface, so ordinary method definitions are often clearer when no aliasing is needed. The respond_to? method checks whether an object offers the named method.",
-      "BEGIN executes before the main body of a Ruby script. END registers work for normal Ruby process exit. The browser playground evaluates code in a Worker that the host later terminates, rather than shutting down a Ruby command-line process normally. Use a local Ruby script when investigating process-exit behavior; use ensure for cleanup during normal Ruby control flow."
+      "An alias refers to the implementation available when the alias is defined. Redefining the original method later does not redirect its earlier alias to the new body. In a subclass, undef can prevent calls to an inherited method without removing the superclass's implementation. These are interface decisions, not ways to change an unrelated object's methods."
     ],
-    "code": "BEGIN { puts \"start\" }\nclass Message\n  def text\n    \"hello\"\n  end\n  alias original_text text\n  undef text\nend\nputs Message.new.original_text\np Message.new.respond_to?(:text)\nEND { puts \"finish\" }",
-    "output": "start\nhello\nfalse",
-    "pitfall": "Do not use END for cleanup in this playground. Its execution lifecycle differs from running a Ruby script as a command-line process.",
-    "refs": [
-      "Miscellaneous",
-      "Module#alias_method"
-    ],
-    "remaining": "Multiple END blocks and alias behavior across later method redefinitions need further examples.",
+    "code": "class Message\n  def text\n    \"hello\"\n  end\n  alias original_text text\n  undef text\nend\nputs Message.new.original_text\np Message.new.respond_to?(:text)",
+    "output": "hello\nfalse",
+    "pitfall": "An alias is not a forwarding method that automatically follows later redefinitions. undef in a subclass blocks that name there, including an inherited implementation, but does not change the superclass.",
+    "refs": ["Miscellaneous", "Module#alias_method"],
+    "remaining": "",
     "experiments": [
       {
         "id": "change",
@@ -986,14 +1340,6 @@
         "code": "class Greeting\n  def text\n    \"hello\"\n  end\n  alias message text\n  def text\n    \"welcome\"\n  end\nend\ngreeting = Greeting.new\nputs greeting.text\nputs greeting.message",
         "output": "welcome\nhello",
         "answer": "The alias initially refers to the earlier implementation, so redefining text does not update message. Moving alias after the redefinition makes message refer to the new implementation."
-      },
-      {
-        "id": "experiment-3",
-        "title": "Run initialization before the body",
-        "task": "Predict the order of the printed lines. Move BEGIN below the second puts and run again. How does BEGIN differ from an ordinary block at that position?",
-        "code": "puts \"first body line\"\nBEGIN { puts \"setup\" }\nputs \"second body line\"",
-        "output": "setup\nfirst body line\nsecond body line",
-        "answer": "BEGIN runs before the main body regardless of its position among those top-level statements. Moving it does not change the ordering of its output relative to the body."
       }
     ]
   }
