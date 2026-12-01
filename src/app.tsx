@@ -450,10 +450,18 @@ export default function App() {
             </Flex>
           </Flex>
         </Flex>
+        {version === "3.2" && (
+          <Text fontSize="xs" color="mutedText" role="note" mb={2}>
+            Code completion is unavailable for Ruby 3.2. You can still run your
+            code.
+          </Text>
+        )}
         <Text id="completion-guidance" fontSize="sm" color="mutedText" mb={3}>
-          {completionEnabled
-            ? 'Type after a receiver or local variable, for example `puts "hello".upc`, then select a candidate to insert it. When available, candidate documentation appears beside the suggestions.'
-            : "Turn on Code completion to see and insert suggestions while you type."}
+          {version === "3.2"
+            ? null
+            : completionEnabled
+              ? 'Type after a receiver or local variable, for example `puts "hello".upc`, then select a candidate to insert it. When available, candidate documentation appears beside the suggestions.'
+              : "Turn on Code completion to see and insert suggestions while you type."}
         </Text>
         <RuntimeInfoPanel
           info={environment?.version === version ? environment.info : undefined}

@@ -450,6 +450,62 @@ describe("playground UI", () => {
       ),
     ).toBeTruthy();
   });
+  it("explains that completion is unavailable on Ruby 3.2 even when turned off", async () => {
+    setupShared(codeOnlyUrl('puts "hello"'));
+    const toggle = await screen.findByRole("checkbox", {
+      name: "Code completion",
+    });
+    const unavailableNote =
+      "Code completion is unavailable for Ruby 3.2. You can still run your code.";
+
+    fireEvent.change(screen.getByLabelText("Ruby version"), {
+      target: { value: "3.2" },
+    });
+    expect(screen.getByRole("note").textContent).toBe(unavailableNote);
+    expect(screen.queryByText(/Type after a receiver/)).toBeNull();
+    expect(
+      screen.queryByText(
+        "Turn on Code completion to see and insert suggestions while you type.",
+      ),
+    ).toBeNull();
+    expect(
+      (
+        screen.getByRole("textbox", {
+          name: "Ruby source",
+        }) as HTMLTextAreaElement
+      ).value,
+    ).toBe('puts "hello"');
+    expect(parseShareUrl(window.location.href, SHARE_FALLBACK_CODE).code).toBe(
+      'puts "hello"',
+    );
+    expect(
+      screen.getByRole("status", {
+        name: "Code completion status: Unavailable for Ruby 3.2",
+      }).textContent,
+    ).toBe("Unavailable for Ruby 3.2");
+
+    fireEvent.click(toggle);
+    expect(screen.getByRole("note").textContent).toBe(unavailableNote);
+    expect(
+      screen.getByRole("status", { name: "Code completion status: Off" })
+        .textContent,
+    ).toBe("Off");
+    await waitFor(() =>
+      expect(start).toHaveBeenCalledWith(
+        'puts "hello"',
+        undefined,
+        undefined,
+        "3.2",
+        expect.any(Function),
+        { gemfile: "" },
+      ),
+    );
+
+    fireEvent.change(screen.getByLabelText("Ruby version"), {
+      target: { value: "3.3" },
+    });
+    expect(screen.queryByRole("note")).toBeNull();
+  });
   it("shows loading immediately on edits and hides it when execution finishes", async () => {
     // Arrange
     setupShared(codeOnlyUrl());
