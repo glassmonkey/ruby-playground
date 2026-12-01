@@ -533,6 +533,60 @@ The source copy, provenance, JSON, screenshot and trace are archived at
 prefix display/insertion remains covered by its separate test. This one-case
 result does not explain the prior CI flake or verify the full suite.
 
+## Completion popup layout follow-up
+
+The popup layout work keeps Monaco's completion widget inside the visible
+application area, enables fixed overflow widgets, closes an open suggestion
+widget when the page itself scrolls, and lets natural typing reopen it. The
+scroll listener is attached to the editor's owning window and removed with the
+editor lifecycle. The short-viewport detail pane is constrained to the
+viewport; Monaco's inner detail container is sized to its wrapper so the
+document remains scrollable. The suggestion list's own virtualized wheel
+behavior is tested through changing visible rows, not its internal `scrollTop`.
+
+On UI head `b9eb28eadc1a124bb06d45d397eac9002a2ca3b7` with dirty test source,
+the production preview at `http://127.0.0.1:16650/` passed three focused
+layout/function cases in `production-run4` (21.5s): low viewport resize and
+Escape, long-line completion near the right edge, and narrow page-scroll close
+followed by natural re-entry, Close/reopen, selection, exact source and Ruby
+output. The executed app/editor/CSS hashes were respectively
+`50835c4d2d615725937abbce381b054362553fff6783d51cec80928f8b55cb61`,
+`4ca2a8d6dc33f0239b77a1f84d8ac08845de020724eeafabe51fb8fbfbc27e01`, and
+`8bce51bc4f54aa3ebf4852075c8a877ca25b465a4cc96f1d62d9d31ed9f05a5c`.
+The exact test source for that run was
+`9a96ffb636b107c9199e37cf0a4b89c9528e7cfb32c0eedb3aa6a656423770cc`; the
+run JSON, screenshots and traces are under
+`/private/tmp/gla187-ux-layout-fix/scroll-close-responsive-details/production-run4/`.
+The production preflight recorded HTTP 200, 14 asset byte/hash matches, and
+manifest `aa3bbce4c9bbb8b5cb19c9fbebd59ee7c15265010a725a1cc27a105571dba632`.
+It reused the UI-generated TypeProf WASM (uncompressed SHA-256
+`c090a01f1afdbaa83815e72e3c8bcf20640c6b9693543bbdf67a00ae59969c07`, gzip
+SHA-256 `dfc12260de297ba2a8e7cff513b8f1a12ef22603377da6d27a654b263b939a09`);
+the WASM was not regenerated for this layout change.
+
+The following focused production regressions passed 4/4 in `production-run5`
+on the same product head: basic completion and execution, natural `put` to
+`puts` insertion, Japanese identifier and emoji UTF-16 completion, and the
+keyboard order/accessibility regression. The test source hash for that run
+was `9a96ffb636b107c9199e37cf0a4b89c9528e7cfb32c0eedb3aa6a656423770cc`;
+the runner also recorded observer hash
+`5d6d262dbebe5389b2b730d4f261b0a4cce6de4eaa4b5e1ed1cbcff4ef2945a4` and the
+same manifest/WASM hashes above. Artifacts are under
+`/private/tmp/gla187-ux-layout-fix/scroll-close-responsive-details/production-run5/`.
+These runs establish the recorded machine interactions on their respective
+source snapshots; they do not establish visual readability at every viewport.
+
+The user reviewed the presented detail pane and replied “読めるよ”. That
+manual acceptance is limited to the presented view. The user owns visual
+review; this E2E suite does not assert the detail text's visual readability or
+its last line. The run4 sample records geometry and screenshots as supporting
+material, not as a visual acceptance result. The latest trial preview is
+`http://127.0.0.1:16650/`; enter `puts "hello"`, type `.upc` naturally, select
+`upcase`, and run it. For the layout checks, also try a short 1440×500 window,
+a 1000×700 window with a long line, and a 500×600 window: scroll the page to
+confirm the popup closes, type `.` to reopen it, inspect the detail pane, close
+and reopen it, then select the completion.
+
 ## Security and privacy
 
 - Code runs in your browser in a Web Worker. Each run uses a new Worker and

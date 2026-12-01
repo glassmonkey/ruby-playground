@@ -482,7 +482,7 @@ export default function App() {
             flex={1}
             minH={0}
             minW={0}
-            overflow="hidden"
+            overflow="visible"
           >
             <Flex
               align="center"

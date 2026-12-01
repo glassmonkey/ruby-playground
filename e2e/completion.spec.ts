@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import {
   codeOnlyUrl,
   editRuby,
@@ -36,6 +37,406 @@ function candidateRow(page: Page, label: string) {
   return visibleCandidateLabel(page, label).locator(
     "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' monaco-list-row ')][1]",
   );
+}
+
+async function inspectSuggestionLayout(page: Page) {
+  return page.locator(".suggest-widget").evaluate((widget) => {
+    const rect = (element: Element) => {
+      const bounds = element.getBoundingClientRect();
+      return {
+        top: bounds.top,
+        right: bounds.right,
+        bottom: bounds.bottom,
+        left: bounds.left,
+        width: bounds.width,
+        height: bounds.height,
+      };
+    };
+    const detailsContainers = [
+      ...document.querySelectorAll(".suggest-details-container"),
+    ];
+    const detailsElements = [...document.querySelectorAll(".suggest-details")];
+    const floatingElements = [widget, ...detailsContainers];
+    const clippingAncestors = new Set<Element>();
+    for (const floating of floatingElements) {
+      for (
+        let ancestor = floating.parentElement;
+        ancestor;
+        ancestor = ancestor.parentElement
+      ) {
+        const style = getComputedStyle(ancestor);
+        const ancestorBounds = ancestor.getBoundingClientRect();
+        const isClipped = floatingElements.some((element) => {
+          if (!ancestor.contains(element)) return false;
+          const bounds = element.getBoundingClientRect();
+          return (
+            (/(hidden|clip|auto|scroll)/.test(style.overflowX) &&
+              (bounds.left < ancestorBounds.left ||
+                bounds.right > ancestorBounds.right)) ||
+            (/(hidden|clip|auto|scroll)/.test(style.overflowY) &&
+              (bounds.top < ancestorBounds.top ||
+                bounds.bottom > ancestorBounds.bottom))
+          );
+        });
+        if (isClipped) clippingAncestors.add(ancestor);
+      }
+    }
+    const widgetBounds = rect(widget);
+    const describeElement = (element: Element) => {
+      const style = getComputedStyle(element);
+      const scrollable = element as HTMLElement;
+      return {
+        tagName: element.tagName,
+        className: (element as HTMLElement).className,
+        bounds: rect(element),
+        style: {
+          position: style.position,
+          top: style.top,
+          right: style.right,
+          bottom: style.bottom,
+          left: style.left,
+          width: style.width,
+          height: style.height,
+          minWidth: style.minWidth,
+          maxWidth: style.maxWidth,
+          minHeight: style.minHeight,
+          maxHeight: style.maxHeight,
+          display: style.display,
+          boxSizing: style.boxSizing,
+          flex: style.flex,
+          overflowX: style.overflowX,
+          overflowY: style.overflowY,
+          whiteSpace: style.whiteSpace,
+          wordBreak: style.wordBreak,
+          overflowWrap: style.overflowWrap,
+          transform: style.transform,
+        },
+        scroll: {
+          top: scrollable.scrollTop,
+          left: scrollable.scrollLeft,
+          height: scrollable.scrollHeight,
+          width: scrollable.scrollWidth,
+          clientHeight: scrollable.clientHeight,
+          clientWidth: scrollable.clientWidth,
+        },
+      };
+    };
+    const details = detailsContainers.map((container, index) => ({
+      visible: container.getBoundingClientRect().width > 0,
+      container: describeElement(container),
+      content: detailsElements[index]
+        ? describeElement(detailsElements[index])
+        : null,
+      parts: (() => {
+        const detail = detailsElements[index];
+        if (!detail) return null;
+        const part = (selector: string) => {
+          const element = detail.querySelector(selector);
+          if (!element) return null;
+          return {
+            ...describeElement(element),
+            text: element.textContent?.trim() ?? "",
+          };
+        };
+        return {
+          scrollable: part(":scope > .monaco-scrollable-element"),
+          body: part(":scope > .monaco-scrollable-element > .body"),
+          header: part(":scope > .monaco-scrollable-element > .body > .header"),
+          type: part(
+            ":scope > .monaco-scrollable-element > .body > .header > .type",
+          ),
+          docs: part(":scope > .monaco-scrollable-element > .body > .docs"),
+          close: part(
+            ":scope > .monaco-scrollable-element > .body > .header > [aria-label=Close]",
+          ),
+        };
+      })(),
+      ancestors: (() => {
+        const ancestors = [];
+        for (
+          let ancestor = container.parentElement;
+          ancestor;
+          ancestor = ancestor.parentElement
+        ) {
+          ancestors.push(describeElement(ancestor));
+        }
+        return ancestors;
+      })(),
+    }));
+    const editor = document.querySelector(".monaco-editor");
+    const editorScroll = editor?.querySelector(
+      ".monaco-scrollable-element",
+    ) as HTMLElement | null;
+    const editorPanel = document.querySelector(
+      '[aria-labelledby="editor-heading"]',
+    );
+    return {
+      viewport: { width: innerWidth, height: innerHeight },
+      windowScroll: { x: scrollX, y: scrollY },
+      document: {
+        body: {
+          clientHeight: document.body.clientHeight,
+          scrollHeight: document.body.scrollHeight,
+          scrollTop: document.body.scrollTop,
+        },
+        documentElement: {
+          clientHeight: document.documentElement.clientHeight,
+          scrollHeight: document.documentElement.scrollHeight,
+          scrollTop: document.documentElement.scrollTop,
+        },
+      },
+      editorScrollTop: editorScroll?.scrollTop ?? 0,
+      editorPanel: editorPanel ? rect(editorPanel) : null,
+      editorRoot: editor ? describeElement(editor) : null,
+      editorView: (() => {
+        const view = editor?.querySelector(".overflowingOverlayWidgets");
+        return view ? describeElement(view) : null;
+      })(),
+      widget: widgetBounds,
+      widgetInViewport:
+        widgetBounds.left >= 0 &&
+        widgetBounds.top >= 0 &&
+        widgetBounds.right <= innerWidth &&
+        widgetBounds.bottom <= innerHeight,
+      details,
+      clippingAncestors: [...clippingAncestors].map((ancestor) => {
+        const style = getComputedStyle(ancestor);
+        return {
+          tagName: ancestor.tagName,
+          className: (ancestor as HTMLElement).className,
+          overflowX: style.overflowX,
+          overflowY: style.overflowY,
+          bounds: rect(ancestor),
+        };
+      }),
+    };
+  });
+}
+
+async function expectWrappedSingleLineSource(page: Page, source: string) {
+  await expect
+    .poll(async () =>
+      page
+        .locator(".monaco-editor .view-lines")
+        .textContent()
+        .then((text) => text?.replace(/\u00a0/g, " ")),
+    )
+    .toBe(source);
+}
+
+type SuggestionLayout = Awaited<ReturnType<typeof inspectSuggestionLayout>>;
+type SuggestionLayoutSample = {
+  phase: string;
+  layout: SuggestionLayout;
+};
+
+async function openSeededDotCompletion(
+  page: Page,
+  viewport: { width: number; height: number },
+  source: string,
+  initialOutput: string,
+  scenario: Record<string, unknown>,
+) {
+  await page.setViewportSize(viewport);
+  await watchAnalysisWorkers(page);
+  await page.goto(codeOnlyUrl(source, "3.3"));
+  await expect(page.getByText("On", { exact: true })).toBeVisible({
+    timeout: 60_000,
+  });
+  await expectWrappedSingleLineSource(page, source);
+  await expectRubyOutput(page, initialOutput);
+
+  const workerId = await readyWorkerId(page, "3.3");
+  expect(await analysisWorkerUrls(page)).toHaveLength(1);
+  await page.getByRole("textbox", { name: "Ruby source" }).focus();
+  const browser = await page.evaluate(() => ({
+    userAgent: navigator.userAgent,
+    platform: navigator.platform,
+  }));
+  const shortcut = browser.userAgent.includes("Macintosh")
+    ? ["Meta+ArrowDown", "Meta+ArrowRight"]
+    : ["Control+End"];
+  const documentEndKeyboard: {
+    userAgent: string;
+    platform: string;
+    shortcut: string[];
+    expectedSource: string;
+    actualSource?: string;
+  } = {
+    ...browser,
+    shortcut,
+    expectedSource: `${source}.`,
+  };
+  scenario.documentEndKeyboard = documentEndKeyboard;
+  if (shortcut.length === 2) {
+    await page.keyboard.press("Meta+ArrowDown");
+    await page.keyboard.press("Meta+ArrowRight");
+  } else {
+    await page.keyboard.press("Control+End");
+  }
+  await page.keyboard.type(".");
+
+  const dottedSource = `${source}.`;
+  await expect
+    .poll(async () => {
+      const actualSource = await page
+        .locator(".monaco-editor .view-lines")
+        .textContent()
+        .then((text) => text?.replace(/\u00a0/g, " "));
+      documentEndKeyboard.actualSource = actualSource;
+      return actualSource;
+    })
+    .toBe(dottedSource);
+  const dotSnapshot = await waitForCompletionSnapshot(page, {
+    workerId,
+    source: dottedSource,
+    position: { line: 0, character: dottedSource.length },
+  });
+  const documentUri = (
+    dotSnapshot.documentEvent.textDocument as { uri?: unknown } | undefined
+  )?.uri;
+  const requestUri = (
+    dotSnapshot.request.textDocument as { uri?: unknown } | undefined
+  )?.uri;
+  expect(documentUri).toBe("file:///main.rb");
+  expect(requestUri).toBe(documentUri);
+  expect(Number.isInteger(dotSnapshot.request.token)).toBe(true);
+  expect(dotSnapshot.response.token).toBe(dotSnapshot.request.token);
+  expect(dotSnapshot.request.documentVersion).toBe(
+    dotSnapshot.documentEvent.documentVersion,
+  );
+  expect(isSuccessfulCompletionResponse(dotSnapshot.response)).toBe(true);
+  const rawCandidates = dotSnapshot.response.candidates as Array<{
+    label?: string | { label?: string };
+  }>;
+  expect(rawCandidates.length).toBeGreaterThan(1);
+  expect(
+    rawCandidates.some((candidate) =>
+      typeof candidate.label === "string"
+        ? candidate.label === "upcase"
+        : candidate.label?.label === "upcase",
+    ),
+  ).toBe(true);
+  const suggestions = page.getByRole("listbox", { name: "Suggest" });
+  await expect(suggestions).toBeVisible({ timeout: 30_000 });
+  return {
+    dottedSource,
+    dotSnapshot,
+    suggestions,
+    workerId,
+  };
+}
+
+async function openUpcaseDetails(
+  page: Page,
+  completion: Awaited<ReturnType<typeof openSeededDotCompletion>>,
+) {
+  await page.keyboard.type("upc");
+  const completionSource = `${completion.dottedSource}upc`;
+  await expectWrappedSingleLineSource(page, completionSource);
+
+  const prefixSnapshot = completionResponseForSnapshot(
+    await lspObservations(page),
+    {
+      workerId: completion.workerId,
+      source: completionSource,
+      position: { line: 0, character: completionSource.length },
+    },
+  );
+
+  const suggestions = page.getByRole("listbox", { name: "Suggest" });
+  await expect(suggestions).toBeVisible({ timeout: 30_000 });
+  const upcase = candidateRow(page, "upcase");
+  await expect(upcase).toBeVisible();
+  await upcase.hover();
+
+  const details = page.locator(".suggest-details");
+  if (!(await details.isVisible().catch(() => false))) {
+    const readMore = upcase.locator(".codicon-suggest-more-info");
+    await expect(readMore).toBeVisible();
+    await readMore.click();
+  }
+  await expect(details).toBeVisible();
+
+  // Monaco may filter the successful dot-stage completion without issuing a
+  // new request for this prefix. Keep any exact-prefix response as diagnostic
+  // evidence, but let the public UI behavior below determine whether the
+  // natural prefix produced a selectable candidate.
+  return { completionSource, details, prefixSnapshot, suggestions, upcase };
+}
+
+async function visibleSuggestionRows(page: Page) {
+  return page.locator(".suggest-widget .monaco-list").evaluate((list) => {
+    const viewport = list.getBoundingClientRect();
+    return [...list.querySelectorAll(".monaco-list-row")]
+      .map((row) => {
+        const bounds = row.getBoundingClientRect();
+        const label = row.querySelector(".label-name")?.textContent?.trim();
+        return {
+          label,
+          top: bounds.top,
+          bottom: bounds.bottom,
+          intersectsViewport:
+            bounds.bottom > viewport.top && bounds.top < viewport.bottom,
+        };
+      })
+      .filter((row) => row.intersectsViewport && row.label);
+  });
+}
+
+async function saveSuggestionLayoutEvidence(
+  testInfo: TestInfo,
+  page: Page,
+  samples: SuggestionLayoutSample[],
+  scenario: Record<string, unknown>,
+) {
+  const path = testInfo.outputPath("suggestion-layout.json");
+  const snapshotDirectory = testInfo.outputPath("source-snapshot");
+  const sourcePaths = [
+    "src/app.tsx",
+    "src/editor.tsx",
+    "src/editor.css",
+    "e2e/completion.spec.ts",
+  ];
+  await mkdir(snapshotDirectory, { recursive: true });
+  const sourceHashes: Record<string, string> = {};
+  for (const sourcePath of sourcePaths) {
+    const source = await readFile(new URL(`../${sourcePath}`, import.meta.url));
+    sourceHashes[sourcePath] = createHash("sha256")
+      .update(source)
+      .digest("hex");
+    await writeFile(
+      `${snapshotDirectory}/${sourcePath.replaceAll("/", "_")}`,
+      source,
+    );
+  }
+  let observations: Array<Record<string, unknown>> = [];
+  let observationsError: string | undefined;
+  try {
+    observations = await lspObservations(page);
+  } catch (error) {
+    observationsError = error instanceof Error ? error.message : String(error);
+  }
+  const serialized = JSON.stringify(
+    {
+      gitHead: execFileSync("git", ["rev-parse", "HEAD"], {
+        encoding: "utf8",
+      }).trim(),
+      sourceHashes,
+      scenario,
+      lspObservations: observations,
+      lspObservationsError: observationsError,
+      samples,
+    },
+    null,
+    2,
+  );
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, serialized, "utf8");
+  await testInfo.attach("suggestion-layout.json", {
+    body: serialized,
+    contentType: "application/json",
+  });
 }
 
 async function readyWorkerId(
@@ -171,6 +572,286 @@ test("language server completions insert and execute in the browser", async ({
   ]);
   await expectRubyOutput(page, "hi\n");
   await page.screenshot({ path: testInfo.outputPath("greeting-inserted.png") });
+});
+
+test("completion suggestions survive a low viewport resize and Escape", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  const samples: SuggestionLayoutSample[] = [];
+  const scenario: Record<string, unknown> = {
+    seedSource: 'puts "hello"',
+    initialRubyOutput: "hello\n",
+    viewports: ["1440x500", "1440x700"],
+  };
+  try {
+    const dotCompletion = await openSeededDotCompletion(
+      page,
+      { width: 1440, height: 500 },
+      'puts "hello"',
+      "hello\n",
+      scenario,
+    );
+    scenario.workerId = dotCompletion.workerId;
+    scenario.dotSnapshot = dotCompletion.dotSnapshot;
+    const rawDotLayout = await inspectSuggestionLayout(page);
+    samples.push({
+      phase: "low-viewport-raw-dot-1440x500",
+      layout: rawDotLayout,
+    });
+    await page.screenshot({
+      path: testInfo.outputPath("low-viewport-raw-dot.png"),
+    });
+    const pageScrollBeforeListWheel = await page.evaluate(() => window.scrollY);
+    const listViewport = page.locator(".suggest-widget .monaco-list");
+    const listViewportBounds = await listViewport.boundingBox();
+    expect(listViewportBounds).not.toBeNull();
+    const rowsBeforeWheel = await visibleSuggestionRows(page);
+    expect(rowsBeforeWheel.length).toBeGreaterThan(0);
+    await page.mouse.move(
+      listViewportBounds!.x + listViewportBounds!.width / 2,
+      listViewportBounds!.y + listViewportBounds!.height / 2,
+    );
+    await page.mouse.wheel(0, 100);
+    await expect
+      .poll(async () => {
+        const rowsAfterWheel = await visibleSuggestionRows(page);
+        return (
+          JSON.stringify(rowsAfterWheel.map((row) => row.label)) !==
+          JSON.stringify(rowsBeforeWheel.map((row) => row.label))
+        );
+      })
+      .toBe(true);
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBe(pageScrollBeforeListWheel);
+    await expect(dotCompletion.suggestions).toBeVisible();
+    scenario.internalListWheel = {
+      before: rowsBeforeWheel,
+      after: await visibleSuggestionRows(page),
+      pageScrollYBefore: pageScrollBeforeListWheel,
+      pageScrollYAfter: await page.evaluate(() => window.scrollY),
+    };
+    await page.screenshot({
+      path: testInfo.outputPath("low-viewport-raw-dot-list-wheel.png"),
+    });
+
+    await page.getByRole("textbox", { name: "Ruby source" }).focus();
+    const completion = await openUpcaseDetails(page, dotCompletion);
+    scenario.prefixSnapshot = completion.prefixSnapshot;
+    scenario.finalSource = completion.completionSource;
+    const detailsLayout = await inspectSuggestionLayout(page);
+    samples.push({
+      phase: "low-viewport-prefix-details-1440x500",
+      layout: detailsLayout,
+    });
+    await page.screenshot({
+      path: testInfo.outputPath("low-viewport-details.png"),
+    });
+
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await expect(completion.suggestions).toBeVisible();
+    await expect(completion.details).toBeVisible();
+    const resizedLayout = await inspectSuggestionLayout(page);
+    samples.push({ phase: "resized-viewport-1440x700", layout: resizedLayout });
+    await page.screenshot({
+      path: testInfo.outputPath("resized-viewport.png"),
+    });
+
+    await page.keyboard.press("Escape");
+    await expect(completion.suggestions).toBeHidden();
+    await expect(completion.details).toBeHidden();
+    await expectEditorSource(page, completion.completionSource);
+  } finally {
+    await saveSuggestionLayoutEvidence(testInfo, page, samples, scenario);
+    await page
+      .screenshot({ path: testInfo.outputPath("low-resize-final.png") })
+      .catch(() => undefined);
+  }
+});
+
+test("completion remains selectable near the editor panel right edge", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  const samples: SuggestionLayoutSample[] = [];
+  const value = "a".repeat(55);
+  const source = `puts "${value}"`;
+  const scenario: Record<string, unknown> = {
+    seedSource: source,
+    initialRubyOutput: `${value}\n`,
+    viewport: "1000x700",
+    expectedOutputAfterSelection: `${value.toUpperCase()}\n`,
+  };
+  try {
+    const dotCompletion = await openSeededDotCompletion(
+      page,
+      { width: 1000, height: 700 },
+      source,
+      `${value}\n`,
+      scenario,
+    );
+    scenario.workerId = dotCompletion.workerId;
+    scenario.dotSnapshot = dotCompletion.dotSnapshot;
+    const rawDotLayout = await inspectSuggestionLayout(page);
+    samples.push({
+      phase: "right-edge-raw-dot-1000x700",
+      layout: rawDotLayout,
+    });
+    await page.screenshot({
+      path: testInfo.outputPath("right-edge-raw-dot.png"),
+    });
+
+    const completion = await openUpcaseDetails(page, dotCompletion);
+    scenario.prefixSnapshot = completion.prefixSnapshot;
+    scenario.finalSource = `${source}.upcase`;
+    const layout = await inspectSuggestionLayout(page);
+    samples.push({ phase: "right-edge-prefix-details-1000x700", layout });
+    await page.screenshot({
+      path: testInfo.outputPath("right-edge-popup.png"),
+    });
+
+    await completion.upcase.click();
+    await expectWrappedSingleLineSource(page, `${source}.upcase`);
+    await expectRubyOutput(page, `${value.toUpperCase()}\n`);
+    await page.screenshot({
+      path: testInfo.outputPath("right-edge-inserted.png"),
+    });
+  } finally {
+    await saveSuggestionLayoutEvidence(testInfo, page, samples, scenario);
+    await page
+      .screenshot({ path: testInfo.outputPath("right-edge-final.png") })
+      .catch(() => undefined);
+  }
+});
+
+test("completion popup closes on narrow page scroll and reopens after natural input", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  const samples: SuggestionLayoutSample[] = [];
+  const source = 'puts "scroll"';
+  const scenario: Record<string, unknown> = {
+    seedSource: source,
+    initialRubyOutput: "scroll\n",
+    viewport: "500x600",
+    expectedSourceAfterScroll: `${source}.`,
+    expectedOutputAfterSelection: "SCROLL\n",
+  };
+  try {
+    const dotCompletion = await openSeededDotCompletion(
+      page,
+      { width: 500, height: 600 },
+      source,
+      "scroll\n",
+      scenario,
+    );
+    scenario.workerId = dotCompletion.workerId;
+    scenario.dotSnapshot = dotCompletion.dotSnapshot;
+    const pageScrollBefore = await page.evaluate(() => window.scrollY);
+    await page.mouse.move(10, 10);
+    await page.mouse.wheel(0, 100);
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(pageScrollBefore);
+
+    await expect(dotCompletion.suggestions).toBeHidden();
+    await expect(page.locator(".suggest-details")).toBeHidden();
+    await expectEditorSource(page, dotCompletion.dottedSource);
+    samples.push({
+      phase: "page-scrolled-500x600-suggestions-closed",
+      layout: await inspectSuggestionLayout(page),
+    });
+    await page.screenshot({ path: testInfo.outputPath("scrolled-closed.png") });
+
+    await page.getByRole("textbox", { name: "Ruby source" }).focus();
+    await page.keyboard.press("Backspace");
+    await expectWrappedSingleLineSource(page, source);
+    await expectEditorSource(page, source);
+    const observationCountBeforeNaturalDot = (await lspObservations(page))
+      .length;
+    await page.keyboard.type(".");
+    await expectWrappedSingleLineSource(page, dotCompletion.dottedSource);
+    await expect(dotCompletion.suggestions).toBeVisible({ timeout: 30_000 });
+    const observationsAfterNaturalDot = await lspObservations(page);
+    scenario.afterScrollNaturalDotObservations = {
+      startIndex: observationCountBeforeNaturalDot,
+      endIndex: observationsAfterNaturalDot.length,
+      completionEventsSinceReinput: observationsAfterNaturalDot
+        .slice(observationCountBeforeNaturalDot)
+        .filter((event) => event.method === "textDocument/completion"),
+      diagnosticOnly: true,
+    };
+    const rawDotLayout = await inspectSuggestionLayout(page);
+    samples.push({
+      phase: "natural-dot-reinput-raw-list-500x600",
+      layout: rawDotLayout,
+    });
+    await page.screenshot({
+      path: testInfo.outputPath("reopened-raw-dot.png"),
+    });
+
+    const completion = await openUpcaseDetails(page, dotCompletion);
+    scenario.prefixSnapshot = completion.prefixSnapshot;
+    scenario.finalSource = completion.completionSource;
+    const detailsLayout = await inspectSuggestionLayout(page);
+    samples.push({
+      phase: "natural-reinput-prefix-details-500x600",
+      layout: detailsLayout,
+    });
+    await page.screenshot({
+      path: testInfo.outputPath("reopened-details.png"),
+    });
+
+    const closeDetails = completion.details.getByRole("button", {
+      name: "Close",
+    });
+    await expect(closeDetails).toBeVisible();
+    await closeDetails.click();
+    await expect(completion.details).toBeHidden();
+    await expect(completion.suggestions).toBeVisible();
+    await expectEditorSource(page, completion.completionSource);
+    scenario.detailClose = {
+      visibleAfterClose: await completion.details.isVisible(),
+      sourceAfterClose: await page
+        .locator(".monaco-editor .view-lines")
+        .textContent()
+        .then((text) => text?.replace(/\u00a0/g, " ")),
+    };
+    samples.push({
+      phase: "narrow-details-closed-500x600",
+      layout: await inspectSuggestionLayout(page),
+    });
+    await page.screenshot({
+      path: testInfo.outputPath("details-closed.png"),
+    });
+    const upcase = candidateRow(page, "upcase");
+    await upcase.hover();
+    if (!(await completion.details.isVisible().catch(() => false))) {
+      await upcase.locator(".codicon-suggest-more-info").click();
+    }
+    await expect(completion.details).toBeVisible();
+    const reopenedLayout = await inspectSuggestionLayout(page);
+    samples.push({
+      phase: "narrow-details-reopened-after-close-500x600",
+      layout: reopenedLayout,
+    });
+    await page.screenshot({
+      path: testInfo.outputPath("reopened-after-close-details.png"),
+    });
+
+    await completion.upcase.click();
+    await expectEditorSource(page, `${source}.upcase`);
+    await expectRubyOutput(page, "SCROLL\n");
+    await page.screenshot({
+      path: testInfo.outputPath("scrolled-inserted.png"),
+    });
+  } finally {
+    await saveSuggestionLayoutEvidence(testInfo, page, samples, scenario);
+    await page
+      .screenshot({ path: testInfo.outputPath("scrolled-final.png") })
+      .catch(() => undefined);
+  }
 });
 
 test("analysis failure leaves editing and Ruby execution available", async ({
