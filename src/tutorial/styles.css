@@ -592,6 +592,85 @@ nav[aria-label="Course contents"] .course-chapter {
 .embedded-playground textarea:focus-visible {
   outline-offset: -2px;
 }
+.ruby-code-editor {
+  position: relative;
+  background: var(--code);
+}
+.ruby-code-editor .ruby-highlight,
+.ruby-code-editor textarea {
+  padding: 18px 16px;
+  font:
+    14px/1.6 ui-monospace,
+    monospace;
+  letter-spacing: normal;
+  tab-size: 2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ruby-code-editor .ruby-highlight {
+  display: none;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--text);
+}
+.ruby-highlight code {
+  font: inherit;
+}
+.ruby-code-editor.highlighted .ruby-highlight {
+  display: block;
+}
+.ruby-code-editor.highlighted textarea {
+  position: relative;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--text);
+}
+.ruby-code-editor.highlighted textarea::selection {
+  background: #80808055;
+  color: transparent;
+}
+.ruby-highlight .token.keyword,
+.ruby-highlight .token.boolean,
+.ruby-highlight .token.constant {
+  color: var(--syntax-keyword);
+}
+.ruby-highlight .token.string,
+.ruby-highlight .token.symbol,
+.ruby-highlight .token.regex {
+  color: var(--syntax-string);
+}
+.ruby-highlight .token.interpolation {
+  color: var(--text);
+}
+.ruby-highlight .token.number {
+  color: var(--syntax-number);
+}
+.ruby-highlight .token.comment {
+  color: var(--syntax-comment);
+}
+.ruby-highlight .token.function,
+.ruby-highlight .token.class-name,
+.ruby-highlight .token.builtin {
+  color: var(--syntax-name);
+}
+@media (forced-colors: active) {
+  .ruby-code-editor.highlighted .ruby-highlight {
+    display: none;
+  }
+  .ruby-code-editor.highlighted textarea {
+    color: CanvasText;
+    caret-color: auto;
+  }
+  .ruby-code-editor.highlighted textarea::selection {
+    color: HighlightText;
+    background: Highlight;
+  }
+}
 .runner-controls {
   margin: 0;
   gap: 8px;

@@ -4,7 +4,7 @@ const port = process.env.PORT || "18888";
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: "seo.spec.ts",
+  testMatch: ["seo.spec.ts", "tutorial-highlighting.spec.ts"],
   outputDir: "test-results/dev-seo",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

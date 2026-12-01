@@ -1,4 +1,5 @@
 import type { LessonPlayground } from "../use-lesson-playground";
+import RubyCodeEditor from "./ruby-code-editor";
 
 export function SampleChoice({
   playground,
@@ -36,16 +37,11 @@ export default function Playground({
           {p.samples.find((sample) => sample.id === p.selectedSample)?.label}
         </span>
       </div>
-      <textarea
+      <RubyCodeEditor
         id="lesson-code"
-        spellCheck={false}
-        autoCapitalize="off"
-        autoCorrect="off"
-        maxLength={50000}
-        value={p.code}
+        code={p.code}
         readOnly={!p.ready}
-        rows={Math.min(18, Math.max(8, p.code.split("\n").length + 1))}
-        onChange={(event) => p.editCode(event.target.value)}
+        onChange={p.editCode}
       />
       <div className="runner-controls">
         <button
