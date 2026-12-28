@@ -115,6 +115,7 @@ const RESOLVER = `
       index_lines = File.read(index_path.(name)).split("\n")
       header = index_lines.index("---")
       parser = Gem::Resolver::APISet::GemParser.new
+      @data[name] = []
       index_lines.drop(header ? header + 1 : 0).each do |line|
         number, platform, dependencies, requirements = parser.parse(line)
         platform ||= "ruby"

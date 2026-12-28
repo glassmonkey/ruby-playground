@@ -59,11 +59,12 @@ type TypeInferenceCase = {
   output: string;
 };
 
-const versions = ["3.3", "3.4", "4.0"] as const;
+const versions = ["3.3", "3.4", "4.0", "4.1"] as const;
 const coreVersions = {
   "3.3": "3.4.0",
   "3.4": "3.8.0",
   "4.0": "3.10.0",
+  "4.1": "4.4.0",
 } as const;
 
 async function waitForHeldCompletionForSource(
@@ -650,12 +651,12 @@ for (const version of versions) {
         (candidate) => candidateLabel(candidate) === "rfind",
       ),
     );
-    expect(arrayHasRfind).toBe(version === "4.0");
+    expect(arrayHasRfind).toBe(version === "4.0" || version === "4.1");
     await expectEditorSource(page, arraySource);
     await page.keyboard.type("rf", { delay: 50 });
     const arrayPrefixSource = `${arraySource}rf`;
     await expectEditorSource(page, arrayPrefixSource);
-    if (version === "4.0") {
+    if (version === "4.0" || version === "4.1") {
       await expect(visibleCandidateLabel(page, "rfind")).toBeVisible();
       await visibleCandidateLabel(page, "rfind").click();
       await expectEditorSource(page, `${arraySource}rfind`);
@@ -665,7 +666,7 @@ for (const version of versions) {
   });
 }
 
-test("TypeProf switches core snapshots with Ruby 3.3, 3.4, 4.0, and back", async ({
+test("TypeProf switches core snapshots with Ruby 3.3, 3.4, 4.0, 4.1, and back", async ({
   page,
 }) => {
   await watchAnalysisWorkers(page);
@@ -674,7 +675,7 @@ test("TypeProf switches core snapshots with Ruby 3.3, 3.4, 4.0, and back", async
   let previousWorkerId: number | undefined;
   let readyCount = 0;
   for (const [index, version] of (
-    ["3.3", "3.4", "4.0", "3.3"] as const
+    ["3.3", "3.4", "4.0", "4.1", "3.3"] as const
   ).entries()) {
     if (index > 0) {
       readyCount = (await lspObservations(page)).filter(
@@ -1623,7 +1624,7 @@ test("TypeProf Fiber#raise detail follows the selected Ruby core in the UI", asy
   const matrix: Array<Record<string, unknown>> = [];
 
   try {
-    for (const version of ["3.3", "4.0", "3.3"] as const) {
+    for (const version of ["3.3", "4.0", "4.1", "3.3"] as const) {
       if (new URL(page.url()).searchParams.get("v") !== version) {
         const priorReady = (await lspObservations(page)).filter(
           (event) => event.direction === "ready",
@@ -1638,7 +1639,7 @@ test("TypeProf Fiber#raise detail follows the selected Ruby core in the UI", asy
         previousWorkerId,
       );
       const workerId = ready.workerId as number;
-      const patchVersion = version === "3.3" ? "3.3.3" : "4.0.0";
+      const patchVersion = version === "3.3" ? "3.3.3" : version === "4.0" ? "4.0.0" : "4.1.0";
       await expect(
         page
           .getByRole("region", { name: "Ruby runtime environment" })
@@ -1673,7 +1674,7 @@ test("TypeProf Fiber#raise detail follows the selected Ruby core in the UI", asy
       const widget = page.locator(".suggest-widget");
       const renderedText = await widget.innerText();
       expect(renderedText).toContain("Fiber#raise");
-      if (version === "4.0") expect(renderedText).toMatch(/cause:/);
+      if (version === "4.0" || version === "4.1") expect(renderedText).toMatch(/cause:/);
       else expect(renderedText).not.toMatch(/cause:/);
       record.renderedText = renderedText;
       await page.screenshot({

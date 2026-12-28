@@ -254,5 +254,5 @@ test("an infinite automatic run times out and the next edit recovers", async ({
     page.getByRole("button", { name: "Stop", exact: true }),
   ).toHaveCount(0);
   await edit(page, 'puts "after timeout #{RUBY_VERSION}"');
-  await expectRubyOutput(page, /^after timeout 4\.0\.\d+\n$/);
+  await expectRubyOutput(page, /^after timeout 4\.1\.\d+\n$/);
 });

@@ -859,7 +859,7 @@ test("analysis failure leaves editing and Ruby execution available", async ({
 }) => {
   test.setTimeout(90_000);
   await page.route("**/lsp/manifest.json**", (route) => route.abort());
-  await page.goto(codeOnlyUrl());
+  await page.goto(codeOnlyUrl("", "4.0"));
   await expect(page.getByText("Unavailable", { exact: true })).toBeVisible({
     timeout: 30_000,
   });
@@ -1517,7 +1517,7 @@ test("Ruby 3.3 keeps a custom Mine#rfind without adding Array#rfind", async ({
   }
 });
 
-test("Ruby API completions track 3.3 to 4.0 to 3.3 and expose raw item metadata", async ({
+test("Ruby API completions track 3.3 to 4.0 to 4.1 to 3.3 and expose raw item metadata", async ({
   page,
 }, testInfo) => {
   test.setTimeout(120_000);
@@ -1641,6 +1641,66 @@ test("Ruby API completions track 3.3 to 4.0 to 3.3 and expose raw item metadata"
       path: testInfo.outputPath("ruby-4.0-fiber-raise.png"),
     });
 
+    await page.getByLabel("Ruby version").selectOption("4.1");
+    await expect(page.getByLabel("Ruby version")).toHaveValue("4.1");
+    await expect(page.getByText("On", { exact: true })).toBeVisible({
+      timeout: 60_000,
+    });
+    workerId = await readyWorkerId(page, "4.1", workerId);
+
+    await editRuby(page, "Ractor.");
+    snapshot = await waitForCompletionSnapshot(page, {
+      workerId,
+      source: "Ractor.",
+      position: { line: 0, character: 7 },
+    });
+    rawItems = snapshot.response.candidates as Array<{ label?: string }>;
+    expect(rawItems.some((item) => item.label === "yield")).toBe(false);
+    await page.keyboard.type("yi");
+    await expectEditorSource(page, "Ractor.yi");
+    await expect(yieldItem).toHaveCount(0);
+    await page.screenshot({
+      path: testInfo.outputPath("ruby-4.1-ractor-yield-absent.png"),
+    });
+
+    await editRuby(page, "puts [1,2].");
+    snapshot = await waitForCompletionSnapshot(page, {
+      workerId,
+      source: "puts [1,2].",
+      position: { line: 0, character: 11 },
+    });
+    rawItems = snapshot.response.candidates as Array<{
+      label?: string;
+      textEdit?: unknown;
+      detail?: string;
+    }>;
+    const rawRfind41 = rawItems.find((item) => item.label === "rfind");
+    expect(rawRfind41?.textEdit).toBeDefined();
+    await page.keyboard.type("rf");
+    await expectEditorSource(page, "puts [1,2].rf");
+    await expect(rfind).toBeVisible({ timeout: 30_000 });
+    await page.screenshot({ path: testInfo.outputPath("ruby-4.1-rfind.png") });
+    await rfind.click();
+    await expectEditorSource(page, "puts [1,2].rfind");
+
+    await editRuby(page, "puts Fiber.new.");
+    snapshot = await waitForCompletionSnapshot(page, {
+      workerId,
+      source: "puts Fiber.new.",
+      position: { line: 0, character: 15 },
+    });
+    await expect(raiseItem).toBeVisible({ timeout: 30_000 });
+    rawItems = snapshot.response.candidates as Array<{
+      label?: string;
+      textEdit?: unknown;
+      detail?: string;
+    }>;
+    const rawRaise41 = rawItems.find((item) => item.label === "raise");
+    expect(rawRaise41?.textEdit).toBeDefined();
+    await page.screenshot({
+      path: testInfo.outputPath("ruby-4.1-fiber-raise.png"),
+    });
+
     await page.getByLabel("Ruby version").selectOption("3.3");
     await expect(page.getByLabel("Ruby version")).toHaveValue("3.3");
     await expect(page.getByText("On", { exact: true })).toBeVisible({
@@ -1713,6 +1773,7 @@ test("Ruby API completions track 3.3 to 4.0 to 3.3 and expose raw item metadata"
       signatures: {
         ruby33FiberRaiseDetail: rawRaise33?.detail,
         ruby40FiberRaiseDetail: rawRaise40?.detail,
+        ruby41FiberRaiseDetail: rawRaise41?.detail,
       },
       protocolMethods,
     };
@@ -1808,7 +1869,7 @@ test("Fiber#raise details follow the selected TypeProf Ruby core", async ({
   let previousWorkerId: number | undefined;
 
   try {
-    for (const [index, version] of ["3.3", "4.0", "3.3"].entries()) {
+    for (const [index, version] of ["3.3", "4.0", "4.1", "3.3"].entries()) {
       const record: Record<string, unknown> = {
         index,
         version,
@@ -1835,7 +1896,7 @@ test("Fiber#raise details follow the selected TypeProf Ruby core", async ({
         await expect(page.getByText("On", { exact: true })).toBeVisible({
           timeout: 60_000,
         });
-        const patchVersion = version === "3.3" ? "3.3.3" : "4.0.0";
+        const patchVersion = version === "3.3" ? "3.3.3" : version === "4.0" ? "4.0.0" : "4.1.0";
         await expect(
           page
             .getByRole("region", { name: "Ruby runtime environment" })
@@ -1932,7 +1993,7 @@ test("Fiber#raise details follow the selected TypeProf Ruby core", async ({
         expect(raise).toBeDefined();
         const rawDetails = `${raise?.detail ?? ""}\n${raise?.documentation ?? ""}`;
         expect(rawDetails).toContain("raise");
-        expect(rawDetails.includes("cause")).toBe(version === "4.0");
+        expect(rawDetails.includes("cause")).toBe(version === "4.0" || version === "4.1");
         record.completionResponse = completionResponse;
         record.rawRaise = raise;
         record.rawDetails = rawDetails;
@@ -1951,7 +2012,7 @@ test("Fiber#raise details follow the selected TypeProf Ruby core", async ({
         const renderedDocs = await detailsPanel.locator(".docs").innerText();
         const renderedDetails = `${renderedDetail}\n${renderedDocs}`;
         expect(renderedDetails).toContain("raise");
-        expect(renderedDetails.includes("cause")).toBe(version === "4.0");
+        expect(renderedDetails.includes("cause")).toBe(version === "4.0" || version === "4.1");
         record.renderedDetails = renderedDetails;
         record.renderedDom = await detailsPanel.evaluate((element) => ({
           text: element.textContent,
@@ -2710,7 +2771,7 @@ test("completion OFF skips analysis assets on first load, reload, and history na
   );
 });
 
-test("Ruby 3.2 and 4.1 keep execution available without analysis assets", async ({
+test("Ruby 3.2 keeps execution available without analysis assets", async ({
   page,
 }, testInfo) => {
   test.setTimeout(90_000);
@@ -2721,41 +2782,27 @@ test("Ruby 3.2 and 4.1 keep execution available without analysis assets", async 
       analysisRequests.push(request.url());
   });
 
-  for (const [version, patch] of [
-    ["3.2", "3.2.4"],
-    ["4.1", "4.1.0"],
-  ]) {
-    await page.goto(codeOnlyUrl("", version));
-    await expect(page.getByLabel("Ruby version")).toHaveValue(version);
-    await expect(
-      page.getByText(`Unavailable for Ruby ${version}`, { exact: true }),
-    ).toBeVisible();
-    if (version === "3.2") {
-      await expect(
-        page.getByText(
-          "Code completion is unavailable for Ruby 3.2. You can still run your code.",
-          { exact: true },
-        ),
-      ).toBeVisible();
-    } else {
-      await expect(
-        page.getByText(
-          "Code completion is unavailable for Ruby 3.2. You can still run your code.",
-          { exact: true },
-        ),
-      ).toHaveCount(0);
-    }
-    await editRuby(page, "puts RUBY_VERSION");
-    await expectRubyOutput(page, `${patch}\n`);
-    await page.screenshot({
-      path: testInfo.outputPath(`completion-unavailable-${version}.png`),
-    });
-    await page.locator('label[for="completion-enabled"]').click();
-    await page.locator('label[for="completion-enabled"]').click();
-    await expect(
-      page.getByText(`Unavailable for Ruby ${version}`, { exact: true }),
-    ).toBeVisible();
-    expect(await analysisWorkerUrls(page)).toEqual([]);
-  }
+  await page.goto(codeOnlyUrl("", "3.2"));
+  await expect(page.getByLabel("Ruby version")).toHaveValue("3.2");
+  await expect(
+    page.getByText("Unavailable for Ruby 3.2", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      "Code completion is unavailable for Ruby 3.2. You can still run your code.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await editRuby(page, "puts RUBY_VERSION");
+  await expectRubyOutput(page, "3.2.4\n");
+  await page.screenshot({
+    path: testInfo.outputPath("completion-unavailable-3.2.png"),
+  });
+  await page.locator('label[for="completion-enabled"]').click();
+  await page.locator('label[for="completion-enabled"]').click();
+  await expect(
+    page.getByText("Unavailable for Ruby 3.2", { exact: true }),
+  ).toBeVisible();
+  expect(await analysisWorkerUrls(page)).toEqual([]);
   expect(analysisRequests).toEqual([]);
 });

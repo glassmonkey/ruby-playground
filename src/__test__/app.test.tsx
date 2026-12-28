@@ -115,7 +115,7 @@ describe("playground UI", () => {
         code,
         undefined,
         undefined,
-        "4.0",
+        "4.1",
         expect.any(Function),
         { gemfile: "" },
       ),
@@ -127,7 +127,7 @@ describe("playground UI", () => {
         "",
         undefined,
         undefined,
-        "4.0",
+        "4.1",
         expect.any(Function),
         { gemfile: "" },
       ),
@@ -144,7 +144,7 @@ describe("playground UI", () => {
     await waitFor(() =>
       expect(install).toHaveBeenCalledWith(
         INITIAL_GEMFILE,
-        "4.0",
+        "4.1",
         expect.any(Function),
       ),
     );
@@ -153,7 +153,7 @@ describe("playground UI", () => {
         INITIAL_CODE,
         undefined,
         undefined,
-        "4.0",
+        "4.1",
         expect.any(Function),
         { gemfile: INITIAL_GEMFILE, lock: [] },
       ),
@@ -196,14 +196,14 @@ describe("playground UI", () => {
         code,
         undefined,
         undefined,
-        "4.0",
+        "4.1",
         expect.any(Function),
         { gemfile: INITIAL_GEMFILE, lock },
       ),
     );
     expect(parseShareUrl(window.location.href, SHARE_FALLBACK_CODE)).toEqual({
       code,
-      version: "4.0",
+      version: "4.1",
       completionEnabled: true,
       gemfile: INITIAL_GEMFILE,
       lock,
@@ -372,7 +372,7 @@ describe("playground UI", () => {
     await waitFor(() =>
       expect(install).toHaveBeenCalledWith(
         INITIAL_GEMFILE,
-        "4.0",
+        "4.1",
         expect.any(Function),
       ),
     );
@@ -403,7 +403,12 @@ describe("playground UI", () => {
     expect((toggle as HTMLInputElement).checked).toBe(false);
   });
   it("announces completion state and gives a natural-input starting point", async () => {
-    setupShared(codeOnlyUrl('puts "hello"'));
+    setupShared(
+      buildShareUrl(window.location.href, {
+        code: 'puts "hello"',
+        version: "4.0",
+      }),
+    );
     const status = screen.getByRole("status", {
       name: "Code completion status: Loading",
     });
@@ -651,7 +656,7 @@ it("installs from the Gemfile tab, shares the lockfile and treats Gemfile edits 
       INITIAL_CODE,
       undefined,
       undefined,
-      "4.0",
+      "4.1",
       expect.any(Function),
       { gemfile: 'gem "faker"\n', lock },
     ),
@@ -732,7 +737,7 @@ it("can retry an install after its worker timeout and run with the recovered loc
       INITIAL_CODE,
       undefined,
       undefined,
-      "4.0",
+      "4.1",
       expect.any(Function),
       { gemfile, lock },
     ),
@@ -775,7 +780,7 @@ it("installs silently when opened without a lockfile and after switching Ruby", 
     urlLock: parseShareUrl(window.location.href, INITIAL_CODE).lock,
   }).toEqual({
     installs: [
-      [gemfile, "4.0"],
+      [gemfile, "4.1"],
       [gemfile, "3.4"],
     ],
     runsBeforeInstall: 0,

@@ -262,6 +262,7 @@ class PlaygroundTypeProf
     "3.3" => "3.4.0",
     "3.4" => "3.8.0",
     "4.0" => "3.10.0",
+    "4.1" => "4.4.0",
   }.freeze
   ANALYSIS_DOCUMENT_URI = "file:///playground/main.rb".freeze
   EDITOR_FILE_URIS = %w[file:///main.rb file:///Gemfile].freeze

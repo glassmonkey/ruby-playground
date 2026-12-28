@@ -51,8 +51,8 @@ for (const version of tutorialVersions) {
 }
 
 for (const [alias, destination] of [
-  ["latest/output", "4.0/output"],
-  ["output", "4.0/output"],
+  ["latest/output", "4.1/output"],
+  ["output", "4.1/output"],
   ["3.2/comments", "3.2/output"],
 ]) {
   test(`alias ${alias} preserves query parameters and section anchors`, async ({
@@ -99,10 +99,10 @@ const releasePresentationCases = [
   },
   {
     id: "4.1",
-    label: "Ruby 4.1 development",
-    namespace: "master",
+    label: "Ruby 4.1",
+    namespace: "4.1",
     lessonDescription:
-      "Ruby 4.1 development: Run a short Ruby program and choose how to display its values.",
+      "Run a short Ruby program and choose how to display its values.",
   },
 ];
 if (

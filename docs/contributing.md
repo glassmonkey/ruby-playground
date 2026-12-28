@@ -169,9 +169,9 @@ untrusted input.
 
 ## Ruby runtimes
 
-The Playground offers only official prebuilt ruby.wasm WASI packages, plus a
-pinned development snapshot. To add or update a runtime, follow the
-versioning skill listed in [Ruby tutorial skills](tutorial-authoring.md).
+The Playground offers only official prebuilt ruby.wasm WASI packages. To add
+or update a runtime, follow the versioning skill listed in
+[Ruby tutorial skills](tutorial-authoring.md).
 
 A Ruby version without an official WASI build would need a custom build. It
 must keep output capture, VM metadata, a new VM per run and the disabled

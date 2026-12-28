@@ -20,7 +20,7 @@ test("runtime information stays separate from initial and edited console output"
   await expectLettersSample(page);
   const info = page.getByRole("region", { name: "Ruby runtime environment" });
   await expect(info.getByRole("heading", { level: 2 })).toHaveText(
-    "Ruby 4.0.0",
+    "Ruby 4.1.0",
   );
   await expect(page.locator(".monaco-editor .view-lines")).toContainText(
     "letters = [",
@@ -210,7 +210,7 @@ test("keyboard order, labelled work areas and narrow layouts remain usable", asy
 }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const navigationStartedAt = Date.now();
-  await page.goto(codeOnlyUrl());
+  await page.goto(codeOnlyUrl("", "4.0"));
   await expect(page.locator(".monaco-editor .view-lines")).toBeVisible();
 
   const editorReadyElapsedMs = Date.now() - navigationStartedAt;
