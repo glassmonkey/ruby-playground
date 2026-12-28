@@ -35,6 +35,12 @@ const expectedCores = {
       "e75b5f1313c71c9ee0fcea68bf97d3e5fe8ec7a641d4b5cd18bbc28c94ddf298",
     sha256: "95a8daa87b42345515c21564b83df904ba6e0931bf1857210b8bdf34b6e8d396",
   },
+  "4.1": {
+    rbs: "4.4.0",
+    gemSha256:
+      "4e33e5fb6735a0a0bae8acc726c34f0cc404c47dd0895ec27c0b317f59b5463a",
+    sha256: "b529c8b5ef46a648a611ddfa4e197c3b7a284877f72e5b93fc713c1a682cb7fe",
+  },
 };
 assert.deepEqual(
   Object.fromEntries(
@@ -93,7 +99,7 @@ const metrics = {
   checks: [],
 };
 
-for (const version of ["3.3", "3.4", "4.0", "3.3"]) {
+for (const version of ["3.3", "3.4", "4.0", "4.1", "3.3"]) {
   const corePath = `versioned/core-${version}.json`;
   const core = JSON.parse(new TextDecoder().decode(await assetBytes(corePath)));
   const coreBytes = await assetBytes(corePath);
@@ -334,7 +340,7 @@ for (const version of ["3.3", "3.4", "4.0", "3.3"]) {
       text: "values = [1, 2]\nvalues.rfi",
       position: { line: 1, character: 10 },
       label: "rfind",
-      present: version === "4.0",
+      present: version === "4.0" || version === "4.1",
     },
     {
       name: "ractor-yield",
@@ -349,7 +355,7 @@ for (const version of ["3.3", "3.4", "4.0", "3.3"]) {
       position: { line: 0, character: 13 },
       label: "raise",
       present: true,
-      detailHasCause: version === "4.0",
+      detailHasCause: version === "4.0" || version === "4.1",
     },
     {
       name: "japanese-utf16",
@@ -525,7 +531,7 @@ for (const version of ["3.3", "3.4", "4.0", "3.3"]) {
   const syntaxErrors = vm.eval(
     `PlaygroundRubyVersion.with(${rubyString(version)}, "/versioned-core") { Prism.parse(${rubyString("if true\n && true\n  1\nend")}).errors.map(&:message) }`,
   );
-  assert.equal(syntaxErrors.toString() === "[]", version === "4.0");
+  assert.equal(syntaxErrors.toString() === "[]", version === "4.0" || version === "4.1");
 }
 
 assert.deepEqual(
@@ -534,6 +540,7 @@ assert.deepEqual(
     manifest.files["versioned/core-3.3.json"].sha256,
     manifest.files["versioned/core-3.4.json"].sha256,
     manifest.files["versioned/core-4.0.json"].sha256,
+    manifest.files["versioned/core-4.1.json"].sha256,
     manifest.files["versioned/core-3.3.json"].sha256,
   ],
 );

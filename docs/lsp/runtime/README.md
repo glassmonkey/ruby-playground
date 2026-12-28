@@ -10,14 +10,16 @@ version.
 
 | Selected runtime   | Analysis syntax target | RBS core   | Behavior                                                        |
 | ------------------ | ---------------------- | ---------- | --------------------------------------------------------------- |
-| Ruby 3.3           | Prism 3.3              | RBS 3.4.0  | Completion enabled                                              |
-| Ruby 4.0           | Prism 4.0              | RBS 3.10.0 | Completion enabled                                              |
-| Ruby 3.2, 3.4, 4.1 | —                      | —          | Completion unavailable; no analysis Worker or assets are loaded |
+| Ruby 3.3 | Prism 3.3 | RBS 3.4.0  | Completion enabled |
+| Ruby 3.4 | Prism 3.4 | RBS 3.8.0  | Completion enabled |
+| Ruby 4.0 | Prism 4.0 | RBS 3.10.0 | Completion enabled |
+| Ruby 4.1 | Prism 4.1 | RBS 4.4.0  | Completion enabled |
+| Ruby 3.2 | —         | —          | Completion unavailable; no analysis Worker or assets are loaded |
 
 The analysis VM is an implementation host, not the selected execution VM. RBS
 is versioned so completion does not silently reuse another target's core
 signatures. RBS does not contain every Ruby release's API change; the supported
-matrix is deliberately limited to the tested 3.3 and 4.0 targets.
+matrix is deliberately limited to the tested 3.3, 3.4, 4.0 and 4.1 targets.
 
 TypeProf 0.33.2 is pinned in [`Gemfile.lock`](../../../scripts/lsp/Gemfile.lock)
 with gem SHA-256
@@ -64,8 +66,8 @@ npm run lsp:verify
 Review the resulting manifest and all generated files before committing. The
 manifest records TypeProf version, source archive SHA/license/dependencies,
 asset byte counts and SHA-256 values. `lsp:verify` checks those recorded values,
-compiles the compressed WASM in the browser WASI shim, boots the 3.3/4.0
-versioned cores and exercises completion examples. Vite's `publicDir: "assets"`
+compiles the compressed WASM in the browser WASI shim, boots the
+3.3/3.4/4.0/4.1 versioned cores and exercises completion examples. Vite's `publicDir: "assets"`
 copies the tracked `assets/lsp/` files into the site's `/lsp/` output during
 `npm run build`. The Worker decompresses the `.gz` payloads, verifies both
 representations against the manifest, then compiles WASM or mounts core
@@ -93,7 +95,7 @@ those need to be recorded against the combined UI/runtime head.
 
 ## Worker lifecycle
 
-The editor creates one analysis Worker only for enabled 3.3/4.0 sessions. The
+The editor creates one analysis Worker only for enabled 3.3/3.4/4.0/4.1 sessions. The
 Worker initializes TypeProf once, then processes open/change/completion requests
 in a single FIFO queue. Each completion uses the current Monaco document version
 and UTF-16 position. Monaco drops a result after cancellation, model replacement,

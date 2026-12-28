@@ -1,6 +1,6 @@
 Ruby Playground analysis runtime distribution
 TypeProf 0.33.2 / Ruby 4.0.0 / ruby.wasm 2.10.1 / Prism 1.7.0
-RBS core: Ruby 3.3: 3.4.0; Ruby 3.4: 3.8.0; Ruby 4.0: 3.10.0
+RBS core: Ruby 3.3: 3.4.0; Ruby 3.4: 3.8.0; Ruby 4.0: 3.10.0; Ruby 4.1: 4.4.0
 
 Runtime gem notices and license texts:
 

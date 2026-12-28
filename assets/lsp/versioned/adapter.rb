@@ -6,6 +6,7 @@ module PlaygroundRubyVersion
     "3.3" => "3.3",
     "3.4" => "3.4",
     "4.0" => "4.0",
+    "4.1" => "4.1",
   }.freeze
 
   class << self

@@ -22,7 +22,8 @@
     "targets": [
       "3.3",
       "3.4",
-      "4.0"
+      "4.0",
+      "4.1"
     ]
   },
   "files": {
@@ -51,12 +52,12 @@
       "gzipSha256": "dfc12260de297ba2a8e7cff513b8f1a12ef22603377da6d27a654b263b939a09"
     },
     "analysis_server.rb": {
-      "bytes": 14830,
-      "sha256": "882bc0625d5ee636cc279d77b2236df05d74a22af32c83ff41b20d3c7eda6720"
+      "bytes": 14852,
+      "sha256": "675f81632ee676375ecc8e2df8eaaf5969d0dd9430f02ae7da34f555cf9eb6c5"
     },
     "runtime-notice.txt": {
-      "bytes": 61847,
-      "sha256": "88426f6411f7693024577a58719d95f76f15a2855ae520615ef5fe5cf88a64f2"
+      "bytes": 61864,
+      "sha256": "76506951ac7a1f514a55ee138c7fdaa320919f9e9a947a08ddda08025e90aad2"
     },
     "versioned/RBS-BSDL": {
       "bytes": 1276,
@@ -67,8 +68,14 @@
       "sha256": "ce18e8cf25116b1337ec71be21379ca2deb6a0468a09426135fa22744aeff162"
     },
     "versioned/adapter.rb": {
-      "bytes": 1138,
-      "sha256": "f195bf22b73ea85a694d8cd84fb4e5480439f0cb1ca8602b51c9c0132864f51b"
+      "bytes": 1158,
+      "sha256": "125d44ec57d668e4c85be2c95b952e04402691527cf85e3aef4df14dedf55f8d"
+    },
+    "versioned/core-4.1.json": {
+      "bytes": 2501968,
+      "sha256": "b529c8b5ef46a648a611ddfa4e197c3b7a284877f72e5b93fc713c1a682cb7fe",
+      "gzipBytes": 513084,
+      "gzipSha256": "26bea93decaaf3cc36c0b3c2d2a35e6f320525ff2599090de6b402b7fd1b4ee3"
     }
   },
   "core": {
@@ -103,6 +110,17 @@
       "gzipBytes": 450443,
       "gzipSha256": "d69f00f6748354c043af07f0483ecf470070820bdf2585a94f23d9e26e78e98d",
       "sha256": "95a8daa87b42345515c21564b83df904ba6e0931bf1857210b8bdf34b6e8d396",
+      "license": "Ruby OR BSD-2-Clause"
+    },
+    "4.1": {
+      "rbs": "4.4.0",
+      "source": "https://rubygems.org/downloads/rbs-4.4.0.gem",
+      "gemSha256": "4e33e5fb6735a0a0bae8acc726c34f0cc404c47dd0895ec27c0b317f59b5463a",
+      "files": 91,
+      "bytes": 2501968,
+      "gzipBytes": 513084,
+      "gzipSha256": "26bea93decaaf3cc36c0b3c2d2a35e6f320525ff2599090de6b402b7fd1b4ee3",
+      "sha256": "b529c8b5ef46a648a611ddfa4e197c3b7a284877f72e5b93fc713c1a682cb7fe",
       "license": "Ruby OR BSD-2-Clause"
     }
   }

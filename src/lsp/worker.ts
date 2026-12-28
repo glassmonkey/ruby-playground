@@ -22,6 +22,7 @@ const coreVersions: Record<LspRubyVersion, string> = {
   "3.3": "3.4.0",
   "3.4": "3.8.0",
   "4.0": "3.10.0",
+  "4.1": "4.4.0",
 };
 let queue = Promise.resolve();
 let server: {

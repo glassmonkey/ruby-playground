@@ -7,7 +7,7 @@ describe("isLspRubyVersion", () => {
     ["3.4", true],
     ["4.0", true],
     ["3.2", false],
-    ["4.1", false],
+    ["4.1", true],
   ] as const)("returns %s => %s", (version, supported) => {
     expect(isLspRubyVersion(version)).toBe(supported);
   });
