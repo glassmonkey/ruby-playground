@@ -859,7 +859,7 @@ test("analysis failure leaves editing and Ruby execution available", async ({
 }) => {
   test.setTimeout(90_000);
   await page.route("**/lsp/manifest.json**", (route) => route.abort());
-  await page.goto(codeOnlyUrl());
+  await page.goto(codeOnlyUrl("", "4.0"));
   await expect(page.getByText("Unavailable", { exact: true })).toBeVisible({
     timeout: 30_000,
   });

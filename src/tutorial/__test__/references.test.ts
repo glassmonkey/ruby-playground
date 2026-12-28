@@ -90,8 +90,8 @@ const referenceCases = [
   {
     version: "4.1",
     name: "Kernel#puts",
-    label: "Official Ruby 4.1 development documentation: Kernel#puts",
-    url: "https://docs.ruby-lang.org/en/master/Kernel.html#method-i-puts",
+    label: "Official Ruby 4.1 documentation: Kernel#puts",
+    url: "https://docs.ruby-lang.org/en/4.1/Kernel.html#method-i-puts",
   },
   {
     version: "3.3",
@@ -129,8 +129,8 @@ const referenceCases = [
   {
     version: "4.1",
     name: "Methods",
-    label: "Official Ruby 4.1 development documentation: Methods",
-    url: "https://docs.ruby-lang.org/en/master/syntax/methods_rdoc.html",
+    label: "Official Ruby 4.1 documentation: Methods",
+    url: "https://docs.ruby-lang.org/en/4.1/syntax/methods_rdoc.html",
   },
   {
     version: "4.0",

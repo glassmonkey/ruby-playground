@@ -149,7 +149,9 @@ export function parseShareUrl(
   const version = parsed.searchParams.get("v");
   if (isRubyVersion(version)) state.version = version;
   else if (version !== null) {
-    warnings.push("Unsupported Ruby version; using Ruby 4.0.");
+    warnings.push(
+      `Unsupported Ruby version; using Ruby ${DEFAULT_RUBY_VERSION}.`,
+    );
   }
   const compressed = parsed.searchParams.get("c");
   state.completionEnabled = parsed.searchParams.get("ac") !== "0";

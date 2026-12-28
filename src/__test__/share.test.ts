@@ -51,10 +51,10 @@ describe("shared playground URLs", () => {
     'puts "こんにちは 🌸"\n',
     "\u0000\ud800\uffff",
   ])("round trips source %j", (code) => {
-    const url = buildShareUrl(base, { code, version: "4.0" });
+    const url = buildShareUrl(base, { code, version: "4.1" });
     expect(parseShareUrl(url, fallback)).toEqual({
       code,
-      version: "4.0",
+      version: "4.1",
       completionEnabled: true,
       gemfile: "",
     });
@@ -78,7 +78,7 @@ describe("shared playground URLs", () => {
     }).toEqual({
       parsed: {
         code: "puts 1",
-        version: "4.0",
+        version: "4.1",
         completionEnabled: true,
         gemfile,
       },
@@ -103,7 +103,7 @@ describe("shared playground URLs", () => {
     }).toEqual({
       parsed: {
         code: "puts 1",
-        version: "4.0",
+        version: "4.1",
         completionEnabled: true,
         gemfile,
         lock,
@@ -123,7 +123,7 @@ describe("shared playground URLs", () => {
     // Assert
     expect(parsed).toEqual({
       code: "puts 1",
-      version: "4.0",
+      version: "4.1",
       completionEnabled: true,
       gemfile: 'gem "faker"',
       warning: "Shared gem versions are invalid. Gems will be resolved again.",
@@ -144,7 +144,7 @@ describe("shared playground URLs", () => {
 
       expect(got).toEqual({
         code: "puts 1",
-        version: "4.0",
+        version: "4.1",
         completionEnabled: true,
         gemfile: 'gem "RedCloth"',
         warning:
@@ -167,7 +167,7 @@ describe("shared playground URLs", () => {
 
       expect(got).toEqual({
         code: "puts 1",
-        version: "4.0",
+        version: "4.1",
         completionEnabled: true,
         gemfile: 'gem "rake"',
         warning:
@@ -208,7 +208,7 @@ describe("shared playground URLs", () => {
   it("uses fallback without warnings when no sharing parameters exist", () => {
     expect(parseShareUrl(base, fallback)).toEqual({
       code: fallback,
-      version: "4.0",
+      version: "4.1",
       completionEnabled: true,
       gemfile: "",
     });
@@ -221,9 +221,9 @@ describe("shared playground URLs", () => {
     );
     expect(parsed).toMatchObject({
       code: "puts 42",
-      version: "4.0",
+      version: "4.1",
     });
-    expect(parsed.warning).toContain("Ruby 4.0");
+    expect(parsed.warning).toContain("Ruby 4.1");
   });
 
   it("round trips ac=0 and treats legacy URLs as completion enabled", () => {
@@ -242,7 +242,7 @@ describe("shared playground URLs", () => {
     });
     expect(parseShareUrl(encodedUrl('puts "legacy"'), fallback)).toEqual({
       code: 'puts "legacy"',
-      version: "4.0",
+      version: "4.1",
       completionEnabled: true,
       gemfile: "",
     });
@@ -300,7 +300,7 @@ describe("shared playground URLs", () => {
     );
     expect(url.searchParams.getAll("c")).toHaveLength(1);
     expect(url.searchParams.has("f")).toBe(false);
-    expect(url.searchParams.get("v")).toBe("4.0");
+    expect(url.searchParams.get("v")).toBe("4.1");
     expect(url.searchParams.get("theme")).toBe("dark");
     expect(url.hash).toBe("#anchor");
   });

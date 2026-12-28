@@ -45,10 +45,10 @@ export const runtimeCases = [
   {
     version: "4.1",
     patch: "4.1.0",
-    package: "@ruby/head-wasm-wasi",
-    releaseDate: "2026-10-28",
-    revision: "79de9be7d8bfdf8d573ceda4fdc98a478fabf9e4",
+    package: "@ruby/4.1-wasm-wasi",
+    releaseDate: "2026-12-25",
+    revision: "149c31e378308005379fb8ccaf649426ebb7a5e1",
     upstreamVersionHeader:
-      "https://github.com/ruby/ruby/blob/79de9be7d8bfdf8d573ceda4fdc98a478fabf9e4/version.h",
+      "https://github.com/ruby/ruby/blob/149c31e378308005379fb8ccaf649426ebb7a5e1/version.h",
   },
 ] as const;

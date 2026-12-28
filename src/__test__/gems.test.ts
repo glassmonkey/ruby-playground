@@ -20,7 +20,7 @@ const wasmPaths: Record<RubyVersion, string> = {
   "3.3": "@ruby/3.3-wasm-wasi/dist/ruby+stdlib.wasm",
   "3.4": "@ruby/3.4-wasm-wasi/dist/ruby+stdlib.wasm",
   "4.0": "@ruby/4.0-wasm-wasi/dist/ruby+stdlib.wasm",
-  "4.1": "@ruby/head-wasm-wasi/dist/ruby+stdlib.wasm",
+  "4.1": "@ruby/4.1-wasm-wasi/dist/ruby+stdlib.wasm",
 };
 const wasmModules = new Map<RubyVersion, Promise<WebAssembly.Module>>();
 

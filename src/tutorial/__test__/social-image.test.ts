@@ -39,7 +39,7 @@ const approvedCards = [
   { version: "3.4", snapshot: "./__snapshots__/course-3.4.png" },
   { version: "3.3", snapshot: "./__snapshots__/course-3.3.png" },
   { version: "3.2", snapshot: "./__snapshots__/course-3.2.png" },
-  { version: "4.1", snapshot: "./__snapshots__/development-card.png" },
+  { version: "4.1", snapshot: "./__snapshots__/course-4.1.png" },
 ] as const;
 it("has a visually approved image expectation for every registered release", () => {
   expect(approvedCards.map((card) => card.version).sort()).toEqual(
